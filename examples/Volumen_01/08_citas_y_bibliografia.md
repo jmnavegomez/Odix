@@ -108,5 +108,7 @@ Principia contain citations using their corresponding citation keys.
 
 The publication process connects these elements and generates the bibliography in the final document.
 
+``https://github.com/jmnavegomez/Odix/tree/main ·Github``
+
 ::pagebreak
 ::

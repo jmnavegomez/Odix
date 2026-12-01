@@ -18,6 +18,8 @@
 
 from __future__ import annotations
 
+from html import escape
+
 from ...tabula.nodes import (
     Bibliography,
     Bold,
@@ -130,14 +132,19 @@ class MarkupVisitor(Visitor):
             level=node.level,
         ) + self.visit_children(node)
 
-    @staticmethod
     def visit_text(
+        self,
         node: Text,
     ) -> str:
         """Visits a text node."""
+
         result = node.text
 
-        if not isinstance(node.parent, CodeBlock):
+        is_code = isinstance(node.parent, CodeBlock)
+
+        language = self._writer._language
+
+        if language.value == "latex" and not is_code:
             result = result.replace("_", "\\_")
             result = result.replace("&", "\\&")
             result = result.replace("%", "\\%")
@@ -146,6 +153,9 @@ class MarkupVisitor(Visitor):
             result = result.replace(">", "\\textgreater{}")
             result = result.replace("~", "\\string~")
             result = result.replace("^", "\\string^")
+
+        elif language.value in ("html", "epub"):
+            result = escape(result, quote=False)
 
         return result
 
@@ -182,15 +192,10 @@ class MarkupVisitor(Visitor):
             node.source,
         )
 
-    def visit_link(
-        self,
-        node: Link,
-    ) -> str:
-        """Visits a hyperlink."""
-
-        return self._writer.command(
-            "Link",
-            node.target,
+    def visit_link(self, node: Link) -> str:
+        return self._writer.command_link(
+            self.visit_children(node),
+            target=node.target,
         )
 
     def visit_reference(
@@ -293,9 +298,23 @@ class MarkupVisitor(Visitor):
             (child for child in node.children if isinstance(child, Label)),
             None,
         )
-        caption_markup = self.visit(caption) if caption is not None else ""
 
+        if self._writer._language.value in ("html", "epub"):
+            content = "\n".join(self.visit(row) for row in rows)
+
+            caption_content = (
+                self.visit_children(caption) if caption is not None else ""
+            )
+
+            return self._writer.command_table(
+                content,
+                caption=caption_content,
+                label=label.key if label is not None else "",
+            )
+
+        caption_markup = self.visit(caption) if caption is not None else ""
         label_markup = self.visit(label) if label is not None else ""
+
         columns = len(rows[0].children)
         structure = "l" * columns
 
@@ -308,14 +327,12 @@ class MarkupVisitor(Visitor):
 
             content.append("".join(cells) + r" \\")
 
-        table = self._writer.command_table(
+        return self._writer.command_table(
             "\n".join(content),
             structure=structure,
             caption=caption_markup,
             label=label_markup,
         )
-
-        return table
 
     def visit_figure(
         self,

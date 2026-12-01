@@ -186,3 +186,27 @@ def test_invalid_document_raises_parser_error():
     assert error.token.type == TokenType.EOF
     assert error.token.line == 1
     assert error.token.column == 30
+
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("A < B", ["A ", "<", " B"]),
+        ("A & B", ["A ", "&", " B"]),
+    ],
+)
+def test_parse_special_symbols_as_text(
+    source: str,
+    expected: list[str],
+) -> None:
+    lexer = Lexer()
+    parser = Parser()
+
+    document = parser.parse(lexer.tokenize(source))
+
+    paragraph = document.children[0]
+
+    assert [child.content()[0] for child in paragraph.children] == expected

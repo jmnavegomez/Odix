@@ -1,0 +1,354 @@
+# Odix - Open-source publishing system for technical books
+# Copyright (C) 2026 José Manuel Naveiro
+#
+# This file is part of Odix.
+#
+# Odix is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published
+# by the Free Software Foundation, either version 3 of the License,
+# or (at your option) any later version.
+
+"""HTML publisher."""
+
+import html
+import re
+import unicodedata
+from pathlib import Path
+from typing import ClassVar
+
+from odix.scriptorium.compiler import Compiler
+from odix.scriptorium.language import Language
+
+from ...ordinatio import Chapter, Principium
+from .publisher import Publisher
+
+
+class HtmlPublisher(Publisher):
+    """Publishes a book as a standalone HTML document."""
+
+    _FONTS: ClassVar[dict[str, str]] = {
+        "computer-modern": '"Computer Modern", "Latin Modern", serif',
+        "palatino": '"Palatino Linotype", "Book Antiqua", Palatino, serif',
+        "helvetica": "Arial, Helvetica, sans-serif",
+        "times": '"Times New Roman", Times, serif',
+    }
+
+    _LANGUAGES: ClassVar[dict[str, str]] = {
+        "spanish": "es",
+        "english": "en",
+        "french": "fr",
+        "german": "de",
+        "italian": "it",
+        "portuguese": "pt",
+    }
+
+    def _render_principium(self, principium: Principium) -> str:
+        """Compiles a Principium into an HTML fragment."""
+
+        tabula = self._parse_principium(principium)
+
+        return Compiler(Language.HTML).compile(tabula.ast)
+
+    def _slugify(self, text: str) -> str:
+        """Converts a title into an HTML-friendly identifier."""
+
+        text = unicodedata.normalize("NFKD", text)
+        text = text.encode("ascii", "ignore").decode("ascii")
+        text = text.lower()
+        text = re.sub(r"[^a-z0-9]+", "-", text)
+        text = text.strip("-")
+
+        return text or "chapter"
+
+    def _get_chapter_ids(self) -> list[str]:
+        """Generates unique identifiers for all book chapters."""
+
+        identifiers = []
+        used_identifiers = set()
+
+        for chapter in self._book.chapters:
+            base_id = self._slugify(chapter.title)
+            chapter_id = base_id
+            suffix = 2
+
+            while chapter_id in used_identifiers:
+                chapter_id = f"{base_id}-{suffix}"
+                suffix += 1
+
+            identifiers.append(chapter_id)
+            used_identifiers.add(chapter_id)
+
+        return identifiers
+
+    def _render_chapter(
+        self,
+        chapter: Chapter,
+        chapter_id: str,
+    ) -> str:
+        """Renders a chapter and its Principia."""
+
+        title = html.escape(chapter.title)
+
+        principia = [
+            self._render_principium(principium) for principium in chapter.principia
+        ]
+
+        content = "\n".join(principia)
+
+        return (
+            f'<section id="{chapter_id}">\n'
+            f"    <h1>{title}</h1>\n"
+            f"{content}\n"
+            f"</section>"
+        )
+
+    def _render_titlepage(self) -> str:
+        """Renders the book title page."""
+
+        metadata = self._book.metadata
+
+        title = html.escape(metadata.title)
+        subtitle = html.escape(metadata.subtitle or "")
+        author = html.escape(metadata.author or "")
+        edition = html.escape(metadata.edition or "")
+        date = html.escape(metadata.date or "")
+
+        elements = [
+            '<header id="title-page">',
+            f"    <h1>{title}</h1>",
+        ]
+
+        if subtitle:
+            elements.append(f"    <p>{subtitle}</p>")
+
+        if author:
+            elements.append(f"    <p>{author}</p>")
+
+        if edition:
+            elements.append(f"    <p>{edition}</p>")
+
+        if date:
+            elements.append(f"    <p>{date}</p>")
+
+        elements.append("</header>")
+
+        return "\n".join(elements)
+
+    def _render_table_of_contents(self) -> str:
+        """Renders the chapter table of contents."""
+
+        chapters = self._book.chapters
+        chapter_ids = self._get_chapter_ids()
+
+        entries = []
+
+        for chapter, chapter_id in zip(chapters, chapter_ids):
+            title = html.escape(chapter.title)
+
+            entries.append(f'        <li><a href="#{chapter_id}">{title}</a></li>')
+
+        return (
+            '<nav id="table-of-contents">\n'
+            "    <h2>Índice</h2>\n"
+            "    <ul>\n" + "\n".join(entries) + "\n    </ul>\n"
+            "</nav>"
+        )
+
+    def _render_body(self) -> str:
+        """Renders all book chapters."""
+
+        chapters = self._book.chapters
+        chapter_ids = self._get_chapter_ids()
+
+        rendered_chapters = [
+            self._render_chapter(chapter, chapter_id)
+            for chapter, chapter_id in zip(chapters, chapter_ids)
+        ]
+
+        return '<main id="book-content">\n' + "\n".join(rendered_chapters) + "\n</main>"
+
+    def _render_stylesheet(self) -> str:
+        """Renders the document CSS."""
+
+        document = self._typus.document
+
+        font = self._FONTS.get(
+            document.font.lower(),
+            "serif",
+        )
+
+        font_size = document.font_size
+        line_spacing = document.line_spacing
+
+        margins = document.margins
+
+        return f"""
+        :root {{
+            font-family: {font};
+            font-size: {font_size};
+            line-height: {line_spacing};
+        }}
+
+        body {{
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }}
+
+        pre {{
+            background-color: #e8f3e8;
+            border-left: 4px solid #6b9f75;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+        }}
+
+        pre code {{
+            font-family: monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+            color: #263b2b;
+        }}
+
+        #title-page {{
+            text-align: center;
+            margin: 4rem 0;
+            padding: 4rem 0;
+        }}
+
+        #table-of-contents {{
+            margin: 3rem 0;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #cccccc;
+        }}
+
+        #table-of-contents ul {{
+            list-style: none;
+            padding-left: 0;
+        }}
+
+        #table-of-contents li {{
+            margin: 0.5rem 0;
+        }}
+
+        #book-content > section {{
+            margin-top: 3rem;
+        }}
+
+        img {{
+            max-width: 100%;
+            height: auto;
+        }}
+
+        table {{
+            border-collapse: collapse;
+            max-width: 100%;
+            width: 100%;
+            margin: 1.5rem 0;
+            font-size: 0.95em;
+        }}
+
+        thead {{
+            background-color: #dceaf5;
+            color: #263b4a;
+        }}
+
+        th,
+        td {{
+            padding: 0.65rem 0.85rem;
+            border: 1px solid #cbd8e2;
+            text-align: left;
+        }}
+
+        tbody tr:nth-child(even) {{
+            background-color: #edf4fa;
+        }}
+
+        tbody tr:nth-child(odd) {{
+            background-color: #ffffff;
+        }}
+
+        th {{
+            font-weight: bold;
+        }}
+
+        tbody tr:hover {{
+            background-color: #dceaf5;
+        }}
+
+        @media print {{
+            body {{
+                max-width: none;
+                padding: 0;
+            }}
+
+            @page {{
+                margin: {margins.top} {margins.right}
+                        {margins.bottom} {margins.left};
+            }}
+
+            #book-content > section {{
+                break-before: page;
+            }}
+
+            #title-page {{
+                break-after: page;
+            }}
+
+            #table-of-contents {{
+                break-after: page;
+            }}
+        }}
+        """
+
+    def _render_document(self) -> str:
+        """Renders the complete HTML document."""
+
+        metadata = self._book.metadata
+        document = self._typus.document
+
+        title = html.escape(metadata.title)
+
+        language = self._LANGUAGES.get(
+            document.language.lower(),
+            document.language,
+        )
+
+        titlepage = self._render_titlepage()
+
+        table_of_contents = ""
+
+        if document.chapters_table_of_contents:
+            table_of_contents = self._render_table_of_contents()
+
+        body = self._render_body()
+        stylesheet = self._render_stylesheet()
+
+        return f"""<!DOCTYPE html>
+<html lang="{html.escape(language)}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{title}</title>
+    <style>
+{stylesheet}
+    </style>
+</head>
+<body>
+{titlepage}
+{table_of_contents}
+{body}
+</body>
+</html>
+"""
+
+    def publish(self, path: str | Path) -> None:
+        """Publishes the book as an HTML file."""
+
+        document = self._render_document()
+
+        Path(path).write_text(
+            document,
+            encoding="utf-8",
+        )

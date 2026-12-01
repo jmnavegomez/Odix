@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from html import escape
 
 from .language import Language
 from .syntax import SYNTAX
@@ -109,43 +110,49 @@ class Writer:
         content: str = "",
         **kwargs,
     ) -> str:
-        """Resolves a table command.
-
-        Args:
-            columns: Number of table columns.
-
-        Returns:
-            Concrete table command.
-        """
+        """Resolves a table command."""
 
         try:
             syntax = SYNTAX["Table"][self._language]
 
         except KeyError as error:
-            raise ValueError(f"for language '{self._language.value}'.") from error
+            raise ValueError(
+                f"Unsupported command 'Table' "
+                f"for language '{self._language.value}'."
+            ) from error
 
         opening = syntax.opening
-
-        structure = kwargs.get("structure")
-
-        if structure is not None:
-            opening = opening.replace(
-                "{{structure}}",
-                structure,
-            )
-
-        caption = kwargs.get("caption", "")
-        label = kwargs.get("label", "")
-
         closing = syntax.closing
 
-        closing = closing.replace(
-            "{caption}",
-            caption,
-        ).replace(
-            "{label}",
-            label,
-        )
+        if self._language in (Language.HTML, Language.EPUB):
+            caption = kwargs.get("caption", "")
+            label = kwargs.get("label", "")
+
+            if caption:
+                caption = f"<caption>{caption}</caption>"
+
+            if label:
+                label = f' id="{escape(label, quote=True)}"'
+
+            opening = opening.replace("{label}", label)
+            closing = closing.replace("{caption}", caption)
+
+        else:
+            structure = kwargs.get("structure")
+
+            if structure is not None:
+                opening = opening.replace(
+                    "{{structure}}",
+                    structure,
+                )
+
+            closing = closing.replace(
+                "{caption}",
+                kwargs.get("caption", ""),
+            ).replace(
+                "{label}",
+                kwargs.get("label", ""),
+            )
 
         return opening + content + closing
 
@@ -202,5 +209,32 @@ class Writer:
             raise ValueError(f"for language '{self._language.value}'.") from error
 
         opening = syntax.opening
+
+        return opening + content + syntax.closing
+
+    def command_link(
+        self,
+        content: str = "",
+        **kwargs,
+    ) -> str:
+        """Resolves a hyperlink command."""
+
+        try:
+            syntax = SYNTAX["Link"][self._language]
+
+        except KeyError as error:
+            raise ValueError(
+                f"Unsupported command 'Link' " f"for language '{self._language.value}'."
+            ) from error
+
+        target = kwargs.get("target", "")
+
+        if self._language in (Language.HTML, Language.EPUB):
+            target = escape(target, quote=True)
+
+        opening = syntax.opening.replace(
+            "{target}",
+            target,
+        )
 
         return opening + content + syntax.closing

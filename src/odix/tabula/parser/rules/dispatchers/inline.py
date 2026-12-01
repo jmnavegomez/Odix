@@ -34,11 +34,13 @@ from ..inline.colon import parse_colon
 from ..inline.cross_reference import parse_cross_reference
 from ..inline.hyphen import parse_hyphen
 from ..inline.inline_code import parse_inline_code
+from ..inline.inline_link import parse_inline_link
 from ..inline.italic import parse_italic
 from ..inline.math import parse_math_inline
 from ..inline.module import parse_module
 from ..inline.plus import parse_plus
 from ..inline.strike import parse_strike
+from ..inline.symbols import parse_symbol_as_text
 from ..inline.text import parse_text
 from ..inline.underline import parse_underline
 from ..inline.underscore import parse_underscore
@@ -95,7 +97,11 @@ def parse_inline(
     if parser._match(TokenType.BACKTICK) and len(parser._current.value) == 1:
         return parse_inline_code(parser)
 
-    # Inline math ($...$)
+    # Inline link ``target·text``)
+    if parser._match(TokenType.BACKTICK) and len(parser._current.value) == 2:
+        return parse_inline_link(parser)
+
+    # Inline cross reference ($$...$$)
     if parser._match(TokenType.DOLLAR) and len(parser._current.value) == 2:
         return parse_cross_reference(parser)
 
@@ -131,6 +137,14 @@ def parse_inline(
     if parser._match(TokenType.MODULE):
         value = parse_module(parser)
         return value
+
+    # Plain text symbols
+    if parser._match(
+        TokenType.LESS_THAN,
+        TokenType.GREATER_THAN,
+        TokenType.AMPERSAND,
+    ):
+        return parse_symbol_as_text(parser)
 
     raise ParserError(
         message=f"Unsupported inline token " f"{parser.current.type.name}.",

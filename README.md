@@ -72,36 +72,36 @@ the transformation from source material to the final document.
 
 Odix is currently in **pre-alpha development**.
 
-Version `0.1.0` establishes the core document pipeline and the first
-working publishing workflow.
+The project provides a working publishing pipeline supporting two output formats: **LaTeX** and **HTML**.
 
-The current publication backend is **LaTeX**, which can be compiled
-into PDF using a LaTeX distribution.
+LaTeX output can be compiled into PDF using a LaTeX distribution. HTML output produces a self-contained document with embedded CSS.
 
-The project is still evolving and breaking changes are expected before
-the first stable release.
+The publishing architecture separates document structure, content compilation and visual styling from the final output format.
+
+The project is still evolving and breaking changes are expected before the first stable release.
 
 ## Features
 
 The current version includes:
 
-* Markdown-based technical authoring
-* Semantic document model
-* Abstract syntax tree (Tabula)
-* YAML-based book configuration
-* YAML-based publication styles
-* Chapters and structured content
-* Images
-* Captions and labels
-* Mathematical expressions
-* Bibliography and citations
-* Table of contents
-* LaTeX generation
-* Command-line interface
-* Deterministic publishing workflow
+- Markdown-based technical authoring
+- Semantic document model
+- Abstract syntax tree (Tabula)
+- YAML-based book configuration
+- YAML-based publication styles
+- Chapters and structured content
+- Images
+- Captions and labels
+- Mathematical expressions
+- Bibliography and citations
+- Table of contents
+- LaTeX generation
+- HTML generation with embedded CSS
+- Multiple publication formats
+- Command-line interface
+- Deterministic publishing workflow
 
-Additional publication backends and features are planned for future
-releases.
+Additional publication formats and features are planned for future releases.
 
 ## Installation
 
@@ -128,17 +128,24 @@ my-book/
 └── chapters/
 ```
 
-Build the book with:
+Build the book using the default output format (LaTeX):
 
 ```bash
 odix build book.yml --typus typus.yml
 ```
 
-Odix generates the corresponding LaTeX document next to the
-`book.yml` file.
+To generate an HTML document instead:
 
-The generated `.tex` file can then be compiled with a LaTeX
-distribution to produce the final PDF.
+```bash
+odix build book.yml --typus typus.yml html
+```
+
+The output format can be selected explicitly:
+
+- `latex`: Generates a LaTeX document (`.tex`).
+- `html`: Generates an HTML document (`.html`).
+
+LaTeX is the default format when no output format is specified.
 
 ## Book configuration
 
@@ -174,15 +181,17 @@ The book configuration separates the **content of the book** from its
 
 ## Publication styles
 
-The visual appearance of a book is defined separately through a Typus
-configuration:
+The visual appearance of a book is defined separately through a Typus configuration file.
 
 ```bash
 odix build book.yml --typus typus.yml
 ```
 
-This separation allows the same book structure to be published using
-different styles without modifying the source content.
+Typus separates the visual identity of a publication from its source content and document structure.
+
+The same book can therefore be published in different formats while preserving a common publication style configuration.
+
+Each output publisher interprets the style configuration according to the requirements of its target format.
 
 ## Example
 
@@ -211,7 +220,20 @@ odix build book.yml --typus typus.yml
 Odix is organised around a sequence of semantic transformations:
 
 ```text
-Principia → Tabula → Codex → Publication
+Principia ──→ Tabula ──→ Scriptorium ──→ Codex
+                                            |
+Ordinatio ──────────────────────────────────|
+                                            |
+Typus ──────────────────────────────────────|
+                                            v
+                                        Impressio
+                                            |
+                                    +-------+-------+
+                                    |               |
+                                  LaTeX            HTML
+                                    |               |
+                                    v               v
+                                   PDF          HTML file
 ```
 
 The main components are:
@@ -230,20 +252,22 @@ remains independent from the final publication format.
 
 ## Roadmap
 
-Odix is being developed incrementally.
+Odix is developed incrementally, with each release expanding its publishing capabilities and improving the underlying architecture.
 
-| Version | Main milestone               |
-| ------- | ---------------------------- |
-| `0.1.0` | Principia → Tabula           |
-| `0.2.0` | Tabula → Codex               |
-| `0.3.0` | Codex → Styled Codex (Typus) |
-| `0.4.0` | PDF backend                  |
-| `0.5.0` | HTML backend                 |
-| `0.6.0` | EPUB backend                 |
-| `0.7.0` | Themes & plugin system       |
-| `0.8.0` | Performance & extensibility  |
-| `0.9.0` | Feature complete             |
-| `1.0.0` | Stable production release    |
+| Version | Main milestone | Status |
+| ------- | -------------- | ------ |
+| `0.1.0` | Principia → Tabula | Completed |
+| `0.2.0` | Tabula → Codex | Completed |
+| `0.3.0` | LaTeX publishing and publication architecture | Completed |
+| `0.4.0` | HTML publishing | In progress |
+| `0.5.0` | EPUB publishing | Planned |
+| `0.6.0` | Unified publication styles and themes | Planned |
+| `0.7.0` | Extended document features and cross-references | Planned |
+| `0.8.0` | Performance, validation and extensibility | Planned |
+| `0.9.0` | API consolidation and release preparation | Planned |
+| `1.0.0` | Stable production release | Planned |
+
+The roadmap may evolve as the project develops. Priorities are guided by architectural consistency, reliability and the quality of the publishing workflow.
 
 See [`docs/roadmap.md`](docs/roadmap.md) for more information.
 

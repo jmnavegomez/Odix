@@ -72,7 +72,7 @@ def test_load_default_typus():
     assert document.chapters_start_on_odd_page is True
 
     assert document.page_numbering is True
-    assert document.page_numbering_position == "top"
+    assert document.page_numbering_position == "bottom"
 
     assert document.packages == [
         "inputenc",

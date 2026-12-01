@@ -45,7 +45,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</b>",
         ),
         Language.EPUB: Syntax(
-
             "<b>",
             "</b>",
         ),
@@ -64,7 +63,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</i>",
         ),
         Language.EPUB: Syntax(
-
             "<i>",
             "</i>",
         ),
@@ -83,7 +81,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</code>",
         ),
         Language.EPUB: Syntax(
-
             "<code>",
             "</code>",
         ),
@@ -102,7 +99,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</p>\n",
         ),
         Language.EPUB: Syntax(
-
             "<p>",
             "</p>\n",
         ),
@@ -117,13 +113,12 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "}\n",
         ),
         Language.HTML: Syntax(
-            "<h1>",
-            "</h1>\n",
+            "<h2>",
+            "</h2>\n",
         ),
         Language.EPUB: Syntax(
-
-            "<h1>",
-            "</h1>\n",
+            "<h2>",
+            "</h2>\n",
         ),
         Language.MARKDOWN: Syntax(
             "# ",
@@ -136,13 +131,12 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "}\n",
         ),
         Language.HTML: Syntax(
-            "<h2>",
-            "</h2>\n",
+            "<h3>",
+            "</h3>\n",
         ),
         Language.EPUB: Syntax(
-
-            "<h2>",
-            "</h2>\n",
+            "<h3>",
+            "</h3>\n",
         ),
         Language.MARKDOWN: Syntax(
             "## ",
@@ -155,13 +149,12 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "}\n",
         ),
         Language.HTML: Syntax(
-            "<h3>",
-            "</h3>\n",
+            "<h4>",
+            "</h4>\n",
         ),
         Language.EPUB: Syntax(
-
-            "<h3>",
-            "</h3>\n",
+            "<h4>",
+            "</h4>\n",
         ),
         Language.MARKDOWN: Syntax(
             "### ",
@@ -178,7 +171,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</h4>\n",
         ),
         Language.EPUB: Syntax(
-
             "<h4>",
             "</h4>\n",
         ),
@@ -197,7 +189,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</h5>\n",
         ),
         Language.EPUB: Syntax(
-
             "<h5>",
             "</h5>\n",
         ),
@@ -216,7 +207,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</h6>\n",
         ),
         Language.EPUB: Syntax(
-
             "<h6>",
             "</h6>\n",
         ),
@@ -235,7 +225,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             r"\)",
         ),
         Language.EPUB: Syntax(
-
             r"\(",
             r"\)",
         ),
@@ -254,7 +243,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</u>",
         ),
         Language.EPUB: Syntax(
-
             "<u>",
             "</u>",
         ),
@@ -273,7 +261,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</del>",
         ),
         Language.EPUB: Syntax(
-
             "<del>",
             "</del>",
         ),
@@ -292,7 +279,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             r"\]",
         ),
         Language.EPUB: Syntax(
-
             r"\[",
             r"\]",
         ),
@@ -318,7 +304,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</code></pre>",
         ),
         Language.EPUB: Syntax(
-
             "<pre><code>",
             "</code></pre>",
         ),
@@ -337,7 +322,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</blockquote>",
         ),
         Language.EPUB: Syntax(
-
             "<blockquote>",
             "</blockquote>",
         ),
@@ -356,7 +340,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</ul>",
         ),
         Language.EPUB: Syntax(
-
             "<ul>",
             "</ul>",
         ),
@@ -372,7 +355,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</li>",
         ),
         Language.EPUB: Syntax(
-
             "<li>",
             "</li>",
         ),
@@ -387,13 +369,12 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "\n" r"\end{tabular}" "\n" "{caption}" "{label}" r"\end{tcolorbox}" "\n",
         ),
         Language.HTML: Syntax(
-            "<table>",
-            "</table>",
+            "<table{label}>",
+            "{caption}</table>",
         ),
         Language.EPUB: Syntax(
-
-            "<table>",
-            "</table>",
+            "<table{label}>",
+            "{caption}</table>",
         ),
         Language.MARKDOWN: Syntax(
             "",
@@ -429,7 +410,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</tr>",
         ),
         Language.EPUB: Syntax(
-
             "<tr>",
             "</tr>",
         ),
@@ -445,7 +425,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</td>",
         ),
         Language.EPUB: Syntax(
-
             "<td>",
             "</td>",
         ),
@@ -457,14 +436,13 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
     "Figure": {
         Language.LATEX: Syntax(
             "\n" "\\begin{figure}\n",
-            "\n" "\\end{figure}" "\n""\n",
+            "\n" "\\end{figure}" "\n" "\n",
         ),
         Language.HTML: Syntax(
             "<figure>",
             "</figure>",
         ),
         Language.EPUB: Syntax(
-
             "<figure>",
             "</figure>",
         ),
@@ -480,7 +458,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</figcaption>",
         ),
         Language.EPUB: Syntax(
-
             "<figcaption>",
             "</figcaption>",
         ),
@@ -501,7 +478,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             '">',
         ),
         Language.EPUB: Syntax(
-
             '<img src="',
             '">',
         ),
@@ -512,20 +488,20 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
     },
     "Link": {
         Language.LATEX: Syntax(
-            "\n" r"\url{",
+            r"\href{{target}}{",
             "}",
         ),
         Language.HTML: Syntax(
-            '<a href="',
-            '"></a>',
+            '<a href="{target}">',
+            "</a>",
         ),
         Language.EPUB: Syntax(
-            '<a href="',
-            '"></a>',
+            '<a href="{target}">',
+            "</a>",
         ),
         Language.MARKDOWN: Syntax(
-            "<",
-            ">",
+            "``{target}·",
+            "``",
         ),
     },
     "Citation": {
@@ -538,7 +514,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</cite>",
         ),
         Language.EPUB: Syntax(
-
             "<cite>",
             "</cite>",
         ),
@@ -557,7 +532,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             '">',
         ),
         Language.EPUB: Syntax(
-
             '<li id="',
             '">',
         ),
@@ -573,7 +547,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</section>",
         ),
         Language.EPUB: Syntax(
-
             '<section class="bibliography">',
             "</section>",
         ),
@@ -589,7 +562,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "</aside>",
         ),
         Language.EPUB: Syntax(
-
             "<aside>",
             "</aside>",
         ),
@@ -606,7 +578,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             '<hr class="page-break">',
         ),
         Language.EPUB: Syntax(
-
             '<hr class="page-break">',
         ),
         Language.MARKDOWN: Syntax(

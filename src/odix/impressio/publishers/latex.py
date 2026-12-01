@@ -1,4 +1,3 @@
-
 # Odix - Open-source publishing system for technical books
 # Copyright (C) 2026 José Manuel Naveiro
 #
@@ -20,6 +19,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import ClassVar
 
 from odix.ordinatio import Chapter, Principium
 from odix.scriptorium import Compiler, Language
@@ -30,7 +30,7 @@ from .publisher import Publisher
 class LatexPublisher(Publisher):
     """Publishes an Odix book as a LaTeX document."""
 
-    _FONTS = {
+    _FONTS: ClassVar[dict[str, str | None]] = {
         "computer-modern": None,
         "palatino": "mathpazo",
         "helvetica": "helvet",
@@ -149,10 +149,7 @@ class LatexPublisher(Publisher):
     def _render_body(self) -> str:
         """Renders the complete body of the book."""
 
-        chapters = [
-            self._render_chapter(chapter)
-            for chapter in self._book.chapters
-        ]
+        chapters = [self._render_chapter(chapter) for chapter in self._book.chapters]
 
         return "\n\n".join(chapters)
 
@@ -178,13 +175,11 @@ class LatexPublisher(Publisher):
             options.append("openleft")
 
         document_class = (
-            rf"\documentclass[{','.join(options)}]"
-            rf"{{{document.document_class}}}"
+            rf"\documentclass[{','.join(options)}]" rf"{{{document.document_class}}}"
         )
 
         packages = "\n".join(
-            rf"\usepackage{{{package}}}"
-            for package in document.packages
+            rf"\usepackage{{{package}}}" for package in document.packages
         )
 
         font_package = self._FONTS[document.font]

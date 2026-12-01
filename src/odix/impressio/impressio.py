@@ -1,4 +1,3 @@
-
 # Odix - Open-source publishing system for technical books
 # Copyright (C) 2026 José Manuel Naveiro
 #
@@ -25,6 +24,7 @@ from odix.ordinatio import Book
 from odix.scriptorium import Language
 from odix.typus import Typus
 
+from .publishers.html import HtmlPublisher
 from .publishers.latex import LatexPublisher
 
 
@@ -61,6 +61,7 @@ class Impressio:
 
         publishers = {
             Language.LATEX: LatexPublisher,
+            Language.HTML: HtmlPublisher,
         }
 
         try:

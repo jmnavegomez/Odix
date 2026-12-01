@@ -46,11 +46,11 @@ def test_parse_heading_and_paragraph() -> None:
     tokens = lexer.tokenize(markdown)
     document = parser.parse(tokens)
 
-    for token in tokens:
-        print(token)
+    # for token in tokens:
+    #     print(token)
 
-    for child in document.children:
-        print(type(child), child)
+    # for child in document.children:
+    #     print(type(child), child)
 
     assert isinstance(document, Document)
 

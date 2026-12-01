@@ -1,21 +1,3 @@
-# Odix - Open-source publishing system for technical books
-# Copyright (C) 2026 José Manuel Naveiro
-#
-# This file is part of Odix.
-#
-# Odix is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published
-# by the Free Software Foundation, either version 3 of the License,
-# or (at your option) any later version.
-#
-# Odix is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with Odix. If not, see <https://www.gnu.org/licenses/>.
-
 from __future__ import annotations
 
 import argparse
@@ -24,12 +6,14 @@ from pathlib import Path
 
 from odix import Impressio, Ordinatio, Tabula, Typus
 from odix.exceptions import OdixError
+from odix.scriptorium.language import Language
 from odix.tabula import Serializer
 
 
 def build(
     book_file: Path,
     typus_file: Path,
+    language: Language = Language.LATEX,
 ) -> None:
     """Builds a book from YAML configuration files."""
 
@@ -44,9 +28,12 @@ def build(
     impressio = Impressio(
         book=book,
         typus=typus,
+        language=language,
     )
 
-    output = book_file.with_suffix(".tex")
+    output = book_file.with_suffix(
+        f".{language.value}",
+    )
 
     impressio.publish(
         output,
@@ -85,6 +72,11 @@ def main() -> None:
     build_parser = subparsers.add_parser(
         "build",
         help="Build a book from YAML configuration files.",
+        description=(
+            "Build a book from its YAML configuration file. "
+            "The output format can be specified at the end "
+            "of the command. LaTeX is used by default."
+        ),
     )
 
     build_parser.add_argument(
@@ -98,6 +90,17 @@ def main() -> None:
         type=Path,
         required=True,
         help="Path to the Typus configuration file.",
+    )
+
+    build_parser.add_argument(
+        "format",
+        nargs="?",
+        choices=[
+            Language.LATEX.value,
+            Language.HTML.value,
+        ],
+        default=Language.LATEX.value,
+        help=("Output format: latex or html. " "Defaults to latex."),
     )
 
     tabula_parser = subparsers.add_parser(
@@ -118,11 +121,14 @@ def main() -> None:
             build(
                 book_file=args.book,
                 typus_file=args.typus,
+                language=Language(args.format),
             )
+
         elif args.command == "tabula":
             tabula(
                 document_file=args.document,
             )
+
     except OdixError as error:
         print()
         print(f"Error: {error}")
