@@ -204,10 +204,10 @@ class MarkupVisitor(Visitor):
     ) -> str:
         """Visits a bibliography reference."""
 
-        return self._writer.command(
-            "Reference",
-            node.key,
-        ) + self.visit_children(node)
+        return self._writer.command_reference(
+            self.visit_children(node),
+            key=node.key,
+        )
 
     def visit_crossreference(
         self,
@@ -263,9 +263,9 @@ class MarkupVisitor(Visitor):
     ) -> str:
         """Visits a bibliography citation."""
 
-        return self._writer.command(
-            "Citation",
+        return self._writer.command_citation(
             node.key,
+            key=node.key,
         )
 
     def visit_pagebreak(

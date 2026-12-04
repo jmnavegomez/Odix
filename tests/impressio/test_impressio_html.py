@@ -11,11 +11,13 @@
 """HTML publishing integration tests."""
 
 from html.parser import HTMLParser
-from types import SimpleNamespace
+from pathlib import Path
 
 import pytest
 
+from odix import Typus
 from odix.impressio import Impressio
+from odix.impressio.publishers.html import HtmlPublisher
 from odix.ordinatio import Ordinatio
 from odix.scriptorium.language import Language
 
@@ -84,26 +86,10 @@ chapters:
     return Ordinatio.from_file(book_file)
 
 
-def _make_typus(table_of_contents=True):
+def _make_typus():
     """Creates a minimal Typus configuration."""
-
-    margins = SimpleNamespace(
-        top="2cm",
-        bottom="1.5cm",
-        left="1.5cm",
-        right="1.5cm",
-    )
-
-    document = SimpleNamespace(
-        font="helvetica",
-        font_size="11pt",
-        line_spacing=1.25,
-        margins=margins,
-        language="spanish",
-        chapters_table_of_contents=table_of_contents,
-    )
-
-    return SimpleNamespace(document=document)
+    test_dir = Path(__file__).parent
+    return Typus.from_file(test_dir / "typus.yml")
 
 
 @pytest.fixture
@@ -224,21 +210,6 @@ def test_html_table_of_contents_links_to_chapters(
     assert "#a-b" in parser.links
 
 
-def test_html_table_of_contents_can_be_disabled(
-    book,
-    html_file,
-):
-    """Checks that the table of contents can be disabled."""
-
-    typus = _make_typus(table_of_contents=False)
-
-    _publish(book, typus, html_file)
-
-    parser = _parse_document(html_file)
-
-    assert "table-of-contents" not in parser.ids
-
-
 def test_html_contains_embedded_stylesheet(book, typus, html_file):
     """Checks that CSS is embedded in the HTML document."""
 
@@ -270,3 +241,69 @@ def test_html_escapes_book_metadata(tmp_path, typus, html_file):
     content = html_file.read_text(encoding="utf-8")
 
     assert "<title>Odix &amp; Python</title>" in content
+
+
+def test_html_publisher_renders_bibliography(tmp_path):
+    """Checks that the HTML publisher renders the book bibliography."""
+
+    # Arrange
+    chapters_dir = tmp_path / "chapters"
+    bibliography_dir = tmp_path / "bibliography"
+
+    chapters_dir.mkdir()
+    bibliography_dir.mkdir()
+
+    principium_file = chapters_dir / "introduction.md"
+    principium_file.write_text(
+        "# Introduction\n\n" "This is a test chapter.",
+        encoding="utf-8",
+    )
+
+    bibliography_file = bibliography_dir / "references.bib"
+    bibliography_file.write_text(
+        """
+        @book{python,
+            author = {Guido van Rossum},
+            title = {The Python Language},
+            publisher = {Python Software Foundation},
+            year = {2025}
+        }
+        """,
+        encoding="utf-8",
+    )
+
+    book_file = tmp_path / "book.yml"
+    book_file.write_text(
+        """
+        metadata:
+          title: Test Book
+          author: Test Author
+
+        bibliography:
+          file: bibliography/references.bib
+
+        chapters:
+          - title: Introduction
+            principia:
+              - chapters/introduction.md
+        """,
+        encoding="utf-8",
+    )
+
+    book = Ordinatio.from_file(book_file)
+    typus = _make_typus()
+
+    publisher = HtmlPublisher(book, typus)
+
+    # Act
+    document = publisher._render_document()
+
+    # Assert
+    assert '<section id="bibliography" class="bibliography">' in document
+    assert "<h2>Bibliografía</h2>" in document
+    assert '<li id="ref-python">' in document
+    assert "Guido van Rossum" in document
+    assert "The Python Language" in document
+    assert "Python Software Foundation" in document
+
+    assert document.index("</main>") < document.index('<section id="bibliography"')

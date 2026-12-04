@@ -67,8 +67,10 @@ class Loader:
             if "file" not in bibliography_data:
                 raise ValueError("The bibliography configuration is missing 'file'.")
 
+            bibliography_file = (path.parent / bibliography_data["file"]).resolve()
+
             bibliography = Bibliography(
-                file=bibliography_data["file"],
+                file=str(bibliography_file),
                 style=bibliography_data.get("style", "plain"),
             )
 

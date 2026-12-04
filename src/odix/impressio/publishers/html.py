@@ -20,6 +20,8 @@ from odix.scriptorium.compiler import Compiler
 from odix.scriptorium.language import Language
 
 from ...ordinatio import Chapter, Principium
+from .bibliography.formatter import HtmlBibliographyFormatter
+from .bibliography.parser import BibTeXParser
 from .publisher import Publisher
 
 
@@ -277,6 +279,29 @@ class HtmlPublisher(Publisher):
             background-color: #dceaf5;
         }}
 
+        .bibliography {{
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #cccccc;
+        }}
+
+        .bibliography h2 {{
+            margin-bottom: 1.5rem;
+        }}
+
+        .bibliography ol {{
+            padding-left: 2rem;
+        }}
+
+        .bibliography li {{
+            margin-bottom: 1rem;
+            padding-left: 0.5rem;
+        }}
+
+        .bibliography a {{
+            overflow-wrap: anywhere;
+        }}
+
         @media print {{
             body {{
                 max-width: none;
@@ -302,6 +327,34 @@ class HtmlPublisher(Publisher):
         }}
         """
 
+    def _render_bibliography(self) -> str:
+        """Renders the book bibliography."""
+
+        bibliography = self._book.bibliography
+
+        if bibliography is None:
+            return ""
+
+        entries = BibTeXParser().parse_file(bibliography.file)
+
+        if not entries:
+            return ""
+
+        formatter = HtmlBibliographyFormatter()
+
+        rendered_entries = [formatter.format(entry) for entry in entries]
+
+        content = "\n".join(f"        {entry}" for entry in rendered_entries)
+
+        return (
+            '<section id="bibliography" class="bibliography">\n'
+            "    <h2>Bibliografía</h2>\n"
+            "    <ol>\n"
+            f"{content}\n"
+            "    </ol>\n"
+            "</section>"
+        )
+
     def _render_document(self) -> str:
         """Renders the complete HTML document."""
 
@@ -323,6 +376,7 @@ class HtmlPublisher(Publisher):
             table_of_contents = self._render_table_of_contents()
 
         body = self._render_body()
+        bibliography = self._render_bibliography()
         stylesheet = self._render_stylesheet()
 
         return f"""<!DOCTYPE html>
@@ -339,6 +393,7 @@ class HtmlPublisher(Publisher):
 {titlepage}
 {table_of_contents}
 {body}
+{bibliography}
 </body>
 </html>
 """

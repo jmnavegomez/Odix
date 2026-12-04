@@ -121,7 +121,7 @@ def test_image() -> None:
 def test_citation() -> None:
     node = Citation("example")
 
-    assert compile_node(node) == "<cite>example</cite>"
+    assert compile_node(node) == '<a href="#ref-example">[example]</a>'
 
 
 def test_table() -> None:

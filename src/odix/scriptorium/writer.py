@@ -238,3 +238,53 @@ class Writer:
         )
 
         return opening + content + syntax.closing
+
+    def command_reference(
+        self,
+        content: str = "",
+        **kwargs,
+    ) -> str:
+        """Resolves a bibliography reference."""
+
+        try:
+            syntax = SYNTAX["Reference"][self._language]
+
+        except KeyError as error:
+            raise ValueError(
+                f"Unsupported command 'Reference' "
+                f"for language '{self._language.value}'."
+            ) from error
+
+        key = kwargs.get("key", "")
+
+        if self._language in (Language.HTML, Language.EPUB):
+            key = escape(key, quote=True)
+
+        opening = syntax.opening.replace("{key}", key)
+
+        return opening + content + syntax.closing
+
+    def command_citation(
+        self,
+        content: str = "",
+        **kwargs,
+    ) -> str:
+        """Resolves a bibliography citation."""
+
+        try:
+            syntax = SYNTAX["Citation"][self._language]
+
+        except KeyError as error:
+            raise ValueError(
+                f"Unsupported command 'Citation' "
+                f"for language '{self._language.value}'."
+            ) from error
+
+        key = kwargs.get("key", "")
+
+        if self._language in (Language.HTML, Language.EPUB):
+            key = escape(key, quote=True)
+
+        opening = syntax.opening.replace("{key}", key)
+
+        return opening + content + syntax.closing

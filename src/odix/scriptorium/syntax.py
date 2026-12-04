@@ -510,12 +510,12 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "}",
         ),
         Language.HTML: Syntax(
-            "<cite>",
-            "</cite>",
+            '<a href="#ref-{key}">[',
+            "]</a>",
         ),
         Language.EPUB: Syntax(
-            "<cite>",
-            "</cite>",
+            '<a href="#ref-{key}">[',
+            "]</a>",
         ),
         Language.MARKDOWN: Syntax(
             "[@",
@@ -524,16 +524,16 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
     },
     "Reference": {
         Language.LATEX: Syntax(
-            "\n" r"\bibitem{",
+            r"\bibitem{",
             "}",
         ),
         Language.HTML: Syntax(
-            '<li id="',
-            '">',
+            '<li id="ref-{key}">',
+            "</li>",
         ),
         Language.EPUB: Syntax(
-            '<li id="',
-            '">',
+            '<li id="ref-{key}">',
+            "</li>",
         ),
         Language.MARKDOWN: Syntax("", ""),
     },

@@ -51,7 +51,7 @@ chapters:
     assert book.metadata.edition == "1ª edición"
 
     assert book.bibliography is not None
-    assert book.bibliography.file == "references.bib"
+    assert book.bibliography.file == str((tmp_path / "references.bib").resolve())
     assert book.bibliography.style == "plain"
 
     assert len(book.chapters) == 2
@@ -219,7 +219,7 @@ chapters: []
     book = Loader.load(book_file)
 
     assert book.bibliography is not None
-    assert book.bibliography.file == "references.bib"
+    assert book.bibliography.file == str((tmp_path / "references.bib").resolve())
     assert book.bibliography.style == "plain"
 
 
@@ -243,7 +243,7 @@ chapters: []
     book = Loader.load(book_file)
 
     assert book.bibliography is not None
-    assert book.bibliography.file == "references.bib"
+    assert book.bibliography.file == str((tmp_path / "references.bib").resolve())
     assert book.bibliography.style == "plain"
 
 
@@ -254,7 +254,8 @@ from pathlib import Path
 
 def test_load_example_book() -> None:
     root = Path(__file__).parents[3]
-    book_file = root / "Odix" / "examples" / "Volumen_01" / "book.yml"
+    tmp_path = root / "Odix" / "examples" / "Volumen_01"
+    book_file = tmp_path / "book.yml"
 
     book = Loader.load(book_file)
 
@@ -266,7 +267,8 @@ def test_load_example_book() -> None:
     assert book.metadata.edition == "1ª edición"
 
     assert book.bibliography is not None
-    assert book.bibliography.file == "references.bib"
+    assert book.bibliography.file == str((tmp_path / "references.bib").resolve())
+
     assert book.bibliography.style == "plain"
 
     assert len(book.chapters) == 4

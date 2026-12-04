@@ -9,7 +9,7 @@
         :root {
             font-family: Arial, Helvetica, sans-serif;
             font-size: 11pt;
-            line-height: 2.0;
+            line-height: 1.0;
         }
 
         body {
@@ -33,7 +33,7 @@
             line-height: 1.5;
             color: #263b2b;
         }
-        
+
         #title-page {
             text-align: center;
             margin: 4rem 0;
@@ -67,6 +67,60 @@
         table {
             border-collapse: collapse;
             max-width: 100%;
+            width: 100%;
+            margin: 1.5rem 0;
+            font-size: 0.95em;
+        }
+
+        thead {
+            background-color: #dceaf5;
+            color: #263b4a;
+        }
+
+        th,
+        td {
+            padding: 0.65rem 0.85rem;
+            border: 1px solid #cbd8e2;
+            text-align: left;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #edf4fa;
+        }
+
+        tbody tr:nth-child(odd) {
+            background-color: #ffffff;
+        }
+
+        th {
+            font-weight: bold;
+        }
+
+        tbody tr:hover {
+            background-color: #dceaf5;
+        }
+
+        .bibliography {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #cccccc;
+        }
+
+        .bibliography h2 {
+            margin-bottom: 1.5rem;
+        }
+
+        .bibliography ol {
+            padding-left: 2rem;
+        }
+
+        .bibliography li {
+            margin-bottom: 1rem;
+            padding-left: 0.5rem;
+        }
+
+        .bibliography a {
+            overflow-wrap: anywhere;
         }
 
         @media print {
@@ -115,7 +169,7 @@
 <main id="book-content">
 <section id="first-steps">
     <h1>First Steps</h1>
-<h1>Introduction</h1>
+<h2>Introduction</h2>
 <p>Odix is an open-source publishing system for technical books.</p>
 <p>It allows authors to write their content using a simple Markdown-based syntax and organise it into small, independent Principia. Odix then transforms this source material into a structured document and generates the publication source using the selected publication style.</p>
 <p>A book is organised through three main elements:</p>
@@ -135,17 +189,17 @@ PDF
 </code></pre><p>This guide explains how to create and publish a book with Odix, starting with the <code>build</code> command and progressively introducing the different elements available to the author.</p>
 <p>The examples in this guide are intended to be practical and can be used as a starting point for creating your own Odix projects.</p>
 <hr class="page-break">
-<h1>Building a book</h1>
+<h2>Building a book</h2>
 <p>Once a book has been configured, Odix can generate its publication source using the <code>build</code> command.</p>
 <p>The <code>build</code> command is the main entry point for the publication workflow.</p>
-<h2>Basic usage</h2>
+<h3>Basic usage</h3>
 <p>From the directory containing the book configuration, run:</p>
 <pre><code>odix build book.yml --typus typus.yml
 </code></pre><p>The command receives two configuration files.</p>
 <p>The <code>book.yml</code> file defines the structure and metadata of the book.</p>
 <p>The <code>typus.yml</code> file defines how the book should be published, including properties such as page size, margins, typography and document settings.</p>
 <p>The <code>--typus</code> option specifies the Typus configuration to use.</p>
-<h2>Output</h2>
+<h3>Output</h3>
 <p>When the build completes successfully, Odix generates a LaTeX document containing the complete book.</p>
 <p>The generated file can then be compiled with a LaTeX distribution to produce the final PDF.</p>
 <p>The publication workflow is therefore:</p>
@@ -157,7 +211,7 @@ LaTeX
 ↓
 PDF
 
-</code></pre><h2>Project structure</h2>
+</code></pre><h3>Project structure</h3>
 <p>A minimal Odix project can be organised as follows:</p>
 <pre><code>my-book/
 |-- book.yml
@@ -169,7 +223,7 @@ PDF
 odix build book.yml --typus typus.yml
 
 </code></pre><p>The paths passed to <code>build</code> can also point to files in different locations. This makes it possible to keep the book source and the publication style separately when required.</p>
-<h2>The build process</h2>
+<h3>The build process</h3>
 <p>The <code>build</code> command brings together the different components of Odix.</p>
 <p>The book configuration is first loaded into the internal representation of the publication. The Principia are then parsed and compiled, while Typus provides the document style used by Impressio.</p>
 <p>The result is a complete LaTeX document ready for compilation.</p>
@@ -188,14 +242,14 @@ LaTeX
 </section>
 <section id="book-configuration">
     <h1>Book Configuration</h1>
-<h1>Book configuration</h1>
+<h2>Book configuration</h2>
 <p>The <code>book.yml</code> file defines the structure of an Odix book.</p>
 <p>It contains the information needed to identify the publication, define its bibliography and organise its chapters and Principia.</p>
 <p>A book configuration can contain three main sections:</p>
 <ul><li><p> <code>metadata</code></p>
 </li><li><p> <code>bibliography</code></p>
 </li><li><p> <code>chapters</code></p>
-</li></ul><h2>Metadata</h2>
+</li></ul><h3>Metadata</h3>
 <p>The <code>metadata</code> section contains information about the publication.</p>
 <pre><code>metadata:
   title: "My Technical Book"
@@ -210,7 +264,7 @@ LaTeX
 <p>* <code>date</code>: the publication date or year.</p>
 <p>* <code>edition</code>: the edition of the publication.</p>
 <p>These values are used by the publication process when generating the book.</p>
-<h2>Bibliography</h2>
+<h3>Bibliography</h3>
 <p>A book can define a bibliography using a BibTeX file.</p>
 <pre><code>bibliography:
   file: "references.bib"
@@ -224,7 +278,7 @@ LaTeX
 |-- references.bib
 ·-- ...
 </code></pre><p>References can then be cited from the Principia using the corresponding citation syntax.</p>
-<h2>Chapters</h2>
+<h3>Chapters</h3>
 <p>The <code>chapters</code> section defines the structure of the book.</p>
 <p>Each chapter has a title and a list of Principia:</p>
 <pre><code>chapters:
@@ -239,7 +293,7 @@ LaTeX
       - functions.md
 </code></pre><p>The order of the chapters in <code>book.yml</code> determines their order in the published book.</p>
 <p>The same applies to the Principia inside each chapter.</p>
-<h2>A complete example</h2>
+<h3>A complete example</h3>
 <p>A complete <code>book.yml</code> can therefore look like this:</p>
 <pre><code>metadata:
   title: "My Technical Book"
@@ -268,15 +322,15 @@ chapters:
 </code></pre><p>The <code>book.yml</code> file describes <b>what the book contains and how it is organised</b>.</p>
 <p>It does not define the visual appearance of the publication. That responsibility belongs to Typus.</p>
 <hr class="page-break">
-<h1>Typus</h1>
+<h2>Typus</h2>
 <p>Typus defines the publication style of an Odix book.</p>
 <p>While <code>book.yml</code> describes the structure and content of the publication, Typus defines how that publication is rendered as a document.</p>
 <p>A Typus configuration is provided to Odix through a YAML file.</p>
-<h2>Basic usage</h2>
+<h3>Basic usage</h3>
 <p>A Typus configuration is passed to the <code>build</code> command with the <code>--typus</code> option:</p>
 <pre><code>odix build book.yml --typus typus.yml
 </code></pre><p>The same book can therefore be built using different Typus configurations without modifying its <code>book.yml</code> or its Principia.</p>
-<h2>Document configuration</h2>
+<h3>Document configuration</h3>
 <p>The main document properties are defined under the <code>document</code> section.</p>
 <pre><code>document:
   document_class: book
@@ -286,28 +340,28 @@ chapters:
   font: helvetica
   language: spanish
 </code></pre><p>These properties control the fundamental characteristics of the generated document.</p>
-<h3>Document class</h3>
+<h4>Document class</h4>
 <p>The <code>document_class</code> property specifies the LaTeX document class:</p>
 <pre><code>document:
   document_class: book
-</code></pre><h3>Page size</h3>
+</code></pre><h4>Page size</h4>
 <p>The <code>page_size</code> property defines the size of the publication:</p>
 <pre><code>document:
   page_size: a5paper
-</code></pre><h3>Orientation</h3>
+</code></pre><h4>Orientation</h4>
 <p>The document can use portrait or landscape orientation:</p>
 <pre><code>document:
   orientation: portrait
-</code></pre><h3>Typography</h3>
+</code></pre><h4>Typography</h4>
 <p>The <code>font</code> and <code>font_size</code> properties define the document typography:</p>
 <pre><code>document:
   font: helvetica
   font_size: 11pt
-</code></pre><h3>Language</h3>
+</code></pre><h4>Language</h4>
 <p>The <code>language</code> property defines the document language:</p>
 <pre><code>document:
   language: spanish
-</code></pre><h2>Margins</h2>
+</code></pre><h3>Margins</h3>
 <p>Page margins are defined through the <code>margins</code> section:</p>
 <pre><code>document:
   margins:
@@ -316,25 +370,25 @@ chapters:
     left: 1.5cm
     right: 1.5cm
 </code></pre><p>Each margin is specified independently.</p>
-<h2>Page layout</h2>
+<h3>Page layout</h3>
 <p>Typus also provides options related to the layout of the publication:</p>
 <pre><code>document:
   twoside: true
   chapters_start_on_odd_page: true
 </code></pre><p><code>twoside</code> enables two-sided document layout.</p>
 <p><code>chapters_start_on_odd_page</code> controls whether chapters begin on odd pages.</p>
-<h2>Line spacing</h2>
+<h3>Line spacing</h3>
 <p>The line spacing can be configured with:</p>
 <pre><code>document:
   line_spacing: 1.25
-</code></pre><h2>Table of contents and page numbering</h2>
+</code></pre><h3>Table of contents and page numbering</h3>
 <p>Typus can configure the table of contents and page numbering:</p>
 <pre><code>document:
   table_of_contents: true
   page_numbering: true
   page_numbering_position: top
 </code></pre><p>These options control the corresponding elements of the generated publication.</p>
-<h2>LaTeX packages</h2>
+<h3>LaTeX packages</h3>
 <p>Additional LaTeX packages can be specified in the configuration:</p>
 <pre><code>document:
   packages:
@@ -348,7 +402,7 @@ chapters:
     - tcolorbox
     - colortbl
 </code></pre><p>The packages are included in the generated LaTeX preamble.</p>
-<h2>Complete example</h2>
+<h3>Complete example</h3>
 <p>A Typus configuration can therefore look like this:</p>
 <pre><code>document:
   document_class: book
@@ -389,7 +443,7 @@ chapters:
 </section>
 <section id="scripture">
     <h1>Scripture</h1>
-<h1>Principia</h1>
+<h2>Principia</h2>
 <p>A <code>Principium</code> is the basic unit of content in an Odix book.</p>
 <p>A Principium is a Markdown-based source file that contains part of the content of a publication. Principia are grouped into chapters through the <code>book.yml</code> configuration.</p>
 <p>For example:</p>
@@ -401,7 +455,7 @@ chapters:
 |-- functions.md
 ·-- ...
 </code></pre><p>The files containing the content of the book are Principia.</p>
-<h2>From Principium to publication</h2>
+<h3>From Principium to publication</h3>
 <p>A Principium is not published directly.</p>
 <p>Odix parses the source file and converts it into its internal document representation before generating the final publication.</p>
 <p>The basic flow is:</p>
@@ -418,10 +472,10 @@ Scriptorium
 LaTeX
 
 </code></pre><p>This process allows Odix to treat the document as a structured publication rather than as a collection of formatted text.</p>
-<h2>Writing a Principium</h2>
+<h3>Writing a Principium</h3>
 <p>The source syntax of a Principium is based on Markdown.</p>
 <p>For example: <code> ```markdown</code></p>
-<h1>Variables</h1>
+<h2>Variables</h2>
 <p>Variables allow a program to associate a name with a value.</p>
 <pre><code>name = "Odix"
 </code></pre><p>Odix extends this Markdown-based syntax with additional constructs for technical publications.</p>
@@ -438,7 +492,7 @@ LaTeX
 </li><li><p> captions and labels;</p>
 </li><li><p> citations;</p>
 </li><li><p> bibliography references.</p>
-</li></ul><h2>Principia and chapters</h2>
+</li></ul><h3>Principia and chapters</h3>
 <p>A Principium belongs to a chapter through the <code>principia</code> list in <code>book.yml</code>.</p>
 <p>For example:</p>
 <pre><code>chapters:
@@ -450,18 +504,18 @@ LaTeX
 </code></pre><p>The order of the files determines their order within the chapter.</p>
 <p>A Principium can therefore be kept small and focused on a single topic.</p>
 <p>This makes it possible to build a larger book by combining independent pieces of content.</p>
-<h2>Source files</h2>
+<h3>Source files</h3>
 <p>Principia are ordinary text files and can be edited with any text editor.</p>
 <p>They can therefore be version-controlled, reviewed and modified independently from the publication configuration.</p>
 <p>The source material remains separate from the final LaTeX document.</p>
-<h2>The role of Principia</h2>
+<h3>The role of Principia</h3>
 <p>A Principium describes the <b>content</b> of a publication.</p>
 <p><code>book.yml</code> describes the <b>structure</b> of the book.</p>
 <p>Typus describes the <b>publication style</b>.</p>
 <p>Together, these components allow Odix to separate the different concerns involved in producing a technical book.</p>
 <p>The following sections describe the individual elements that can be used inside a Principium.</p>
 <hr class="page-break">
-<h1>Figures</h1>
+<h2>Figures</h2>
 <p>Figures can be included in a Principium using the <code>::figure</code> directive.</p>
 <p>A figure is defined by its source file:</p>
 <pre><code>::figure
@@ -481,7 +535,7 @@ img/python.png (path)
 <pre><code>::figure
 img/python.png (path)
 ::
-</code></pre><h2>Figure size</h2>
+</code></pre><h3>Figure size</h3>
 <p>Odix publishes figures using the available width and height of the document while preserving their original aspect ratio.</p>
 <p>This allows figures to adapt to the page without being distorted.</p>
 <p>The generated LaTeX uses the document dimensions to constrain the figure:</p>
@@ -492,7 +546,7 @@ keepaspectratio
 ]{...}
 
 </code></pre><p>The figure therefore keeps its original proportions while fitting within the available document area.</p>
-<h2>Captions</h2>
+<h3>Captions</h3>
 <p>A figure can have a caption.</p>
 <p>Captions describe the content of a figure and are included as part of the figure in the published document.</p>
 <p>For example:</p>
@@ -501,7 +555,7 @@ img/python.png (path)
 Python logo (caption)
 ::
 </code></pre><p>The caption is rendered below the figure in the generated publication.</p>
-<h2>Labels</h2>
+<h3>Labels</h3>
 <p>A figure can also have a label that can be used to identify it within the document:</p>
 <pre><code>::figure
 img/python.png (path)
@@ -509,7 +563,7 @@ Python logo (caption)
 fig-python (label)
 ::
 </code></pre><p>The label provides an identifier for the figure and can be used by other document elements that reference it.</p>
-<h2>Figures in a book</h2>
+<h3>Figures in a book</h3>
 <p>Figures can be used in any Principium of a book.</p>
 <p>For example:</p>
 <pre><code>my-book/
@@ -522,7 +576,7 @@ fig-python (label)
     ·-- architecture.png
 </code></pre><p>Each Principium can reference the figures it needs.</p>
 <p>Keeping figures in a separate directory makes the structure of the publication easier to maintain and keeps the source content organised.</p>
-<h2>Summary</h2>
+<h3>Summary</h3>
 <p>The <code>::figure</code> directive provides the basic mechanism for adding figures to a Principium.</p>
 <p>A figure can define:</p>
 <ul><li><p> its source file;</p>
@@ -530,17 +584,17 @@ fig-python (label)
 </li><li><p> a label.</p>
 </li></ul><p>Odix takes care of adapting the figure to the dimensions of the published document while preserving its proportions.</p>
 <hr class="page-break">
-<h1>Mathematics</h1>
+<h2>Mathematics</h2>
 <p>Mathematical expressions can be included in a Principium using the mathematical syntax provided by Odix.</p>
 <p>Odix supports both inline mathematical expressions and displayed mathematical blocks.</p>
-<h2>Inline mathematics</h2>
+<h3>Inline mathematics</h3>
 <p>An inline mathematical expression is enclosed between <code>$</code> symbols:</p>
 <pre><code>$E = mc^2$
 </code></pre><p>The expression is included as part of the surrounding text.</p>
 <p>For example:</p>
 <pre><code>The energy-mass relationship is given by $E = mc^2$.
 </code></pre><p>Inline mathematics is useful when the mathematical expression is part of a sentence.</p>
-<h2>Mathematical blocks</h2>
+<h3>Mathematical blocks</h3>
 <p>A mathematical expression can also be displayed as an independent block using the <code>::math</code> directive:</p>
 <pre><code>::math
 E = mc^2
@@ -553,7 +607,7 @@ E = mc^2
 E = mc^2
 ::
 </code></pre><p>This is useful for equations that require their own space in the document.</p>
-<h2>LaTeX expressions</h2>
+<h3>LaTeX expressions</h3>
 <p>Odix uses LaTeX as the mathematical representation of the generated publication.</p>
 <p>This means that mathematical expressions can use standard LaTeX notation.</p>
 <p>For example:</p>
@@ -565,7 +619,7 @@ E = mc^2
 \int_0^1 x^2 \, dx = \frac{1}{3}
 ::
 </code></pre><p>Odix preserves the mathematical expression when generating the LaTeX document.</p>
-<h2>Mathematical content in a book</h2>
+<h3>Mathematical content in a book</h3>
 <p>Mathematical expressions can be used in any Principium.</p>
 <p>For example:</p>
 <pre><code># Quadratic equations
@@ -576,17 +630,17 @@ The solutions of a quadratic equation are given by:
 x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
 ::
 </code></pre><p>This allows technical and scientific content to be written directly alongside the mathematical expressions it requires.</p>
-<h2>Summary</h2>
+<h3>Summary</h3>
 <p>Odix provides two ways of writing mathematics:</p>
 <ul><li><p> inline expressions using <code>$...$</code>;</p>
 </li><li><p> mathematical blocks using the <code>::math</code> directive.</p>
 </li></ul><p>Inline mathematics is intended for expressions that form part of a sentence, while mathematical blocks are intended for standalone expressions.</p>
 <p>Mathematical expressions use LaTeX notation and are included directly in the generated LaTeX document.</p>
 <hr class="page-break">
-<h1>Citations and bibliography</h1>
+<h2>Citations and bibliography</h2>
 <p>Odix supports bibliographic references using BibTeX.</p>
 <p>A book can define a bibliography in its <code>book.yml</code> configuration and individual references can then be cited from any Principium.</p>
-<h2>Bibliography configuration</h2>
+<h3>Bibliography configuration</h3>
 <p>The bibliography is configured in <code>book.yml</code>:</p>
 <pre><code>bibliography:
   file: "references.bib"
@@ -600,7 +654,7 @@ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
 |-- references.bib
 |-- introduction.md
 ·-- ...
-</code></pre><h2>BibTeX references</h2>
+</code></pre><h3>BibTeX references</h3>
 <p>The <code>references.bib</code> file contains the bibliographic entries.</p>
 <p>For example:</p>
 <pre><code>@article{smith2022,
@@ -613,26 +667,26 @@ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
     pages   = {1--10}
 }
 </code></pre><p>The value <code>smith2022</code> is the citation key of the reference.</p>
-<h2>Citing a reference</h2>
+<h3>Citing a reference</h3>
 <p>A reference can be cited from a Principium using its citation key:</p>
 <pre><code>This result was previously described in the literature ··smith2022··.
 </code></pre><p>The citation key must correspond to an entry in the BibTeX file.</p>
 <p>When Odix generates the LaTeX document, the citation is converted into the corresponding LaTeX citation command.</p>
 <p>For example:</p>
 <pre><code>\cite{smith2022}
-</code></pre><h2>Multiple citations</h2>
+</code></pre><h3>Multiple citations</h3>
 <p>Multiple references can be cited independently in the same Principium:</p>
 <pre><code>Several studies have investigated this problem ··smith2022·· and
 ··jones2024··.
 </code></pre><p>Each citation key must correspond to an entry in the bibliography.</p>
-<h2>Bibliography in the published document</h2>
+<h3>Bibliography in the published document</h3>
 <p>When a bibliography is configured, Odix adds the required bibliography commands to the generated LaTeX document.</p>
 <p>For example:</p>
 <pre><code>\bibliographystyle{plain}
 \bibliography{references}
 </code></pre><p>The references are then resolved by the LaTeX and BibTeX compilation process.</p>
 <p>The final bibliography is therefore generated from the BibTeX file rather than being written directly inside the Principia.</p>
-<h2>Summary</h2>
+<h3>Summary</h3>
 <p>Odix separates bibliographic information from the book content.</p>
 <p>The <code>book.yml</code> file specifies:</p>
 <ul><li><p> the BibTeX file;</p>
@@ -645,25 +699,25 @@ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
 </section>
 <section id="publication">
     <h1>Publication</h1>
-<h1>Emphasis and text formatting</h1>
+<h2>Emphasis and text formatting</h2>
 <p>Odix provides several ways to emphasise and format text inside a Principium.</p>
-<h2>Italic text</h2>
+<h3>Italic text</h3>
 <p>Text can be written in italics using middle points:</p>
 <pre><code>·this text is italic·
-</code></pre><h2>Bold text</h2>
+</code></pre><h3>Bold text</h3>
 <p>Bold text can be written using asterisks:</p>
 <pre><code>**this text is bold**
-</code></pre><h2>Underlined text</h2>
+</code></pre><h3>Underlined text</h3>
 <p>Text can be underlined using repeated underscores:</p>
 <pre><code>___this text is underlined___
-</code></pre><h2>Inline code</h2>
+</code></pre><h3>Inline code</h3>
 <p>Short pieces of source code can be included directly in a paragraph using backticks:</p>
 <pre><code>The `print()` function writes a value to the standard output.
-</code></pre><h2>Combining emphasis</h2>
+</code></pre><h3>Combining emphasis</h3>
 <p>Different forms of emphasis can be used to distinguish important elements within technical text.</p>
 <p>For example:</p>
 <pre><code>The **important** parameter is **·optional·**, while `None` represents the absence of a value.
-</code></pre><h2>Summary</h2>
+</code></pre><h3>Summary</h3>
 <p>Text formatting can be used to improve the readability of a Principium without changing its structure.</p>
 <p>The main inline formatting elements are:</p>
 <ul><li><p> italic text;</p>
@@ -674,5 +728,14 @@ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
 <hr class="page-break">
 </section>
 </main>
+<section id="bibliography" class="bibliography">
+    <h2>Bibliografía</h2>
+    <ol>
+        <li id="ref-smith2022">Smith, John. <em>Introduction to Computational Engineering</em>. Academic Press. London. 2022.</li>
+        <li id="ref-garcia2023">Garcia, Maria and Brown, David. <em>Numerical Methods for Engineering Simulation</em>. <em>Journal of Computational Engineering</em>. vol. 15. no. 2. pp. 145--162. 2023. DOI: <a href="https://doi.org/10.1234/example.2023.001">10.1234/example.2023.001</a>.</li>
+        <li id="ref-miller2024">Miller, Robert. <em>A Finite Element Approach to Mechanical Systems</em>. In <em>Proceedings of the International Conference on Computational Mechanics</em>. pp. 210--218. Berlin. 2024.</li>
+        <li id="ref-wilson2025">Wilson, Emily. <em>Scientific Computing with Python</em>. [Online]. Available: <a href="https://example.com/scientific-computing">https://example.com/scientific-computing</a>. [Accessed: 2026-08-14].</li>
+    </ol>
+</section>
 </body>
 </html>

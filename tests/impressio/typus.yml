@@ -1,0 +1,39 @@
+document:
+  class: book
+  
+  page:
+    size: a5paper
+    orientation: portrait
+
+  margins:
+    top: 2cm
+    bottom: 1.5cm
+    left: 1.5cm
+    right: 1.5cm
+
+  typography:
+    font_size: 11pt
+    line_spacing: 1.0
+    font: "helvetica"
+
+  layout:
+    twoside: true
+    chapters_start_on_odd_page: true
+    table_of_contents: true
+
+  numbering:
+    pages: true
+    position: bottom
+
+  language: spanish
+
+  packages:
+    - inputenc
+    - fontenc
+    - graphicx
+    - amsmath
+    - xcolor
+    - setspace
+    - titlesec
+    - tcolorbox
+    - colortbl
