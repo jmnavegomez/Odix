@@ -32,7 +32,11 @@ from .rows import parse_row
 
 
 def parse_table(parser: Parser) -> Table:
-    """Parses a Markdown table."""
+    """Parses a Markdown table.
+    |cell1|cell2|
+    |::caption: value|
+    |::label: value|
+    """
 
     table = Table()
 

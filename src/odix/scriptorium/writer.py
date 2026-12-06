@@ -132,7 +132,7 @@ class Writer:
                 caption = f"<caption>{caption}</caption>"
 
             if label:
-                label = f' id="{escape(label, quote=True)}"'
+                label = f' id = "ref-{escape(label, quote=True)}"'
 
             opening = opening.replace("{label}", label)
             closing = closing.replace("{caption}", caption)
@@ -161,14 +161,7 @@ class Writer:
         content: str = "",
         **kwargs,
     ) -> str:
-        """Resolves a table command.
-
-        Args:
-            columns: Number of table columns.
-
-        Returns:
-            Concrete table command.
-        """
+        """Resolves a mathblock command."""
 
         try:
             syntax = SYNTAX["MathBlock"][self._language]
