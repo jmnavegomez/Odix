@@ -86,7 +86,12 @@ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
 ::
 ```
 
-This allows technical and scientific content to be written directly alongside the mathematical expressions it requires.
+::math
+x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+mathematics
+::
+
+This allows technical and scientific content to be written directly alongside the mathematical expressions it requires ··mathematics··.
 
 ## Summary
 
