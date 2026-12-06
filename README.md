@@ -259,8 +259,8 @@ Odix is developed incrementally, with each release expanding its publishing capa
 | `0.1.0` | Principia → Tabula | Completed |
 | `0.2.0` | Tabula → Codex | Completed |
 | `0.3.0` | LaTeX publishing and publication architecture | Completed |
-| `0.4.0` | HTML publishing | In progress |
-| `0.5.0` | EPUB publishing | Planned |
+| `0.4.0` | HTML publishing | Completed |
+| `0.5.0` | EPUB publishing | In progress |
 | `0.6.0` | Unified publication styles and themes | Planned |
 | `0.7.0` | Extended document features and cross-references | Planned |
 | `0.8.0` | Performance, validation and extensibility | Planned |
