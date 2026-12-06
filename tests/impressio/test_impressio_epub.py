@@ -1,14 +1,12 @@
-
 from pathlib import Path
-from zipfile import ZIP_STORED, ZipFile
 from xml.etree import ElementTree as ET
+from zipfile import ZIP_STORED, ZipFile
 
 import pytest
 
 from odix.impressio.publishers.epub import EpubPublisher
 from odix.ordinatio.loader import Loader
 from odix.typus import Typus
-
 
 OPF = "http://www.idpf.org/2007/opf"
 DC = "http://purl.org/dc/elements/1.1/"
@@ -72,8 +70,7 @@ def book(tmp_path):
     )
 
     chapter_2.write_text(
-        "# Configuration\n\n"
-        "This is the second chapter.\n",
+        "# Configuration\n\n" "This is the second chapter.\n",
         encoding="utf-8",
     )
 
@@ -246,13 +243,9 @@ def test_container_points_to_package(publisher, tmp_path):
     publisher.publish(output)
 
     with ZipFile(output) as epub:
-        root = ET.fromstring(
-            epub.read("META-INF/container.xml")
-        )
+        root = ET.fromstring(epub.read("META-INF/container.xml"))
 
-    rootfile = root.find(
-        f".//{{{CONTAINER}}}rootfile"
-    )
+    rootfile = root.find(f".//{{{CONTAINER}}}rootfile")
 
     assert rootfile is not None
     assert rootfile.attrib["full-path"] == "EPUB/package.opf"
@@ -266,9 +259,7 @@ def test_package_contains_required_metadata(publisher, tmp_path):
     publisher.publish(output)
 
     with ZipFile(output) as epub:
-        root = ET.fromstring(
-            epub.read("EPUB/package.opf")
-        )
+        root = ET.fromstring(epub.read("EPUB/package.opf"))
 
     title = root.find(f".//{{{DC}}}title")
     creator = root.find(f".//{{{DC}}}creator")
@@ -296,13 +287,9 @@ def test_package_contains_modified_date(publisher, tmp_path):
     publisher.publish(output)
 
     with ZipFile(output) as epub:
-        root = ET.fromstring(
-            epub.read("EPUB/package.opf")
-        )
+        root = ET.fromstring(epub.read("EPUB/package.opf"))
 
-    modified = root.find(
-        ".//{http://purl.org/dc/terms/}modified"
-    )
+    modified = root.find(".//{http://purl.org/dc/terms/}modified")
 
     assert modified is not None
     assert modified.text.endswith("Z")
@@ -316,13 +303,9 @@ def test_package_contains_navigation_item(publisher, tmp_path):
     publisher.publish(output)
 
     with ZipFile(output) as epub:
-        root = ET.fromstring(
-            epub.read("EPUB/package.opf")
-        )
+        root = ET.fromstring(epub.read("EPUB/package.opf"))
 
-    nav = root.find(
-        f".//{{{OPF}}}item[@id='nav']"
-    )
+    nav = root.find(f".//{{{OPF}}}item[@id='nav']")
 
     assert nav is not None
     assert nav.attrib["properties"] == "nav"
@@ -336,9 +319,7 @@ def test_package_contains_chapters(publisher, tmp_path):
     publisher.publish(output)
 
     with ZipFile(output) as epub:
-        root = ET.fromstring(
-            epub.read("EPUB/package.opf")
-        )
+        root = ET.fromstring(epub.read("EPUB/package.opf"))
 
         names = epub.namelist()
 
@@ -348,20 +329,13 @@ def test_package_contains_chapters(publisher, tmp_path):
     ]
 
     for chapter_id in chapter_ids:
-        assert (
-            f"EPUB/text/chapter-{chapter_id}.xhtml"
-            in names
-        )
+        assert f"EPUB/text/chapter-{chapter_id}.xhtml" in names
 
-        item = root.find(
-            f".//{{{OPF}}}item[@id='{chapter_id}']"
-        )
+        item = root.find(f".//{{{OPF}}}item[@id='{chapter_id}']")
 
         assert item is not None
 
-        itemref = root.find(
-            f".//{{{OPF}}}itemref[@idref='{chapter_id}']"
-        )
+        itemref = root.find(f".//{{{OPF}}}itemref[@idref='{chapter_id}']")
 
         assert itemref is not None
 
@@ -374,9 +348,7 @@ def test_chapter_contains_compiled_content(publisher, tmp_path):
     publisher.publish(output)
 
     with ZipFile(output) as epub:
-        content = epub.read(
-            "EPUB/text/chapter-first-steps.xhtml"
-        ).decode("utf-8")
+        content = epub.read("EPUB/text/chapter-first-steps.xhtml").decode("utf-8")
 
     assert "<h1>First Steps</h1>" in content
     assert "This is the first chapter." in content
@@ -391,9 +363,7 @@ def test_navigation_contains_chapter_links(publisher, tmp_path):
     publisher.publish(output)
 
     with ZipFile(output) as epub:
-        content = epub.read(
-            "EPUB/nav.xhtml"
-        ).decode("utf-8")
+        content = epub.read("EPUB/nav.xhtml").decode("utf-8")
 
     assert "chapter-first-steps.xhtml" in content
     assert "chapter-book-configuration.xhtml" in content
@@ -420,9 +390,7 @@ def test_stylesheet_uses_typus_font(publisher, tmp_path):
     publisher.publish(output)
 
     with ZipFile(output) as epub:
-        stylesheet = epub.read(
-            "EPUB/styles/stylesheet.css"
-        ).decode("utf-8")
+        stylesheet = epub.read("EPUB/styles/stylesheet.css").decode("utf-8")
 
     assert "Arial, Helvetica, sans-serif" in stylesheet
 
@@ -435,9 +403,7 @@ def test_stylesheet_uses_typus_line_spacing(publisher, tmp_path):
     publisher.publish(output)
 
     with ZipFile(output) as epub:
-        stylesheet = epub.read(
-            "EPUB/styles/stylesheet.css"
-        ).decode("utf-8")
+        stylesheet = epub.read("EPUB/styles/stylesheet.css").decode("utf-8")
 
     assert "line-height: 1.0" in stylesheet
 
@@ -459,9 +425,7 @@ def test_bibliography_is_generated(
     publisher.publish(output)
 
     with ZipFile(output) as epub:
-        content = epub.read(
-            "EPUB/text/bibliography.xhtml"
-        ).decode("utf-8")
+        content = epub.read("EPUB/text/bibliography.xhtml").decode("utf-8")
 
     assert "The TeXbook" in content
     assert "Donald Knuth" in content
@@ -485,17 +449,11 @@ def test_bibliography_is_declared_in_package(
     publisher.publish(output)
 
     with ZipFile(output) as epub:
-        root = ET.fromstring(
-            epub.read("EPUB/package.opf")
-        )
+        root = ET.fromstring(epub.read("EPUB/package.opf"))
 
-    item = root.find(
-        f".//{{{OPF}}}item[@id='bibliography']"
-    )
+    item = root.find(f".//{{{OPF}}}item[@id='bibliography']")
 
-    itemref = root.find(
-        f".//{{{OPF}}}itemref[@idref='bibliography']"
-    )
+    itemref = root.find(f".//{{{OPF}}}itemref[@idref='bibliography']")
 
     assert item is not None
     assert itemref is not None
@@ -519,20 +477,14 @@ def test_visual_toc_is_not_generated_when_disabled(
 
     with ZipFile(output) as epub:
         names = epub.namelist()
-        root = ET.fromstring(
-            epub.read("EPUB/package.opf")
-        )
+        root = ET.fromstring(epub.read("EPUB/package.opf"))
 
     assert "EPUB/nav.xhtml" in names
     assert "EPUB/text/toc.xhtml" not in names
 
-    toc_item = root.find(
-        f".//{{{OPF}}}item[@id='toc']"
-    )
+    toc_item = root.find(f".//{{{OPF}}}item[@id='toc']")
 
-    toc_itemref = root.find(
-        f".//{{{OPF}}}itemref[@idref='toc']"
-    )
+    toc_itemref = root.find(f".//{{{OPF}}}itemref[@idref='toc']")
 
     assert toc_item is None
     assert toc_itemref is None

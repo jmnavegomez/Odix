@@ -32,14 +32,10 @@ def test_impressio():
     assert sum(len(chapter.principia) for chapter in book.chapters) == 9
 
 
-from pathlib import Path
 from zipfile import ZipFile, is_zipfile
 
-from odix.impressio import Impressio
 from odix.impressio.publishers.epub import EpubPublisher
-from odix.ordinatio import Ordinatio
 from odix.scriptorium import Language
-from odix.typus import Typus
 
 
 def test_impressio_epub():

@@ -1,4 +1,3 @@
-
 # Odix - Open-source publishing system for technical books
 # Copyright (C) 2026 José Manuel Naveiro
 #
@@ -24,8 +23,7 @@ import re
 import unicodedata
 import uuid
 import zipfile
-
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import ClassVar
 from xml.etree import ElementTree as ET
@@ -137,8 +135,7 @@ class EpubPublisher(Publisher):
         title = html.escape(chapter.title)
 
         principia = [
-            self._render_principium(principium)
-            for principium in chapter.principia
+            self._render_principium(principium) for principium in chapter.principia
         ]
 
         content = "\n".join(principia)
@@ -198,16 +195,13 @@ class EpubPublisher(Publisher):
             title = html.escape(chapter.title)
 
             entries.append(
-                f'<li><a href="chapter-{chapter_id}.xhtml">'
-                f"{title}</a></li>"
+                f'<li><a href="chapter-{chapter_id}.xhtml">' f"{title}</a></li>"
             )
 
         return (
             '<nav id="table-of-contents">\n'
             "    <h1>Índice</h1>\n"
-            "    <ol>\n"
-            + "\n".join(entries)
-            + "\n    </ol>\n"
+            "    <ol>\n" + "\n".join(entries) + "\n    </ol>\n"
             "</nav>"
         )
 
@@ -223,16 +217,13 @@ class EpubPublisher(Publisher):
             title = html.escape(chapter.title)
 
             entries.append(
-                f'<li><a href="text/chapter-{chapter_id}.xhtml">'
-                f"{title}</a></li>"
+                f'<li><a href="text/chapter-{chapter_id}.xhtml">' f"{title}</a></li>"
             )
 
         content = (
             '<nav epub:type="toc" id="toc">\n'
             "    <h1>Índice</h1>\n"
-            "    <ol>\n"
-            + "\n".join(entries)
-            + "\n    </ol>\n"
+            "    <ol>\n" + "\n".join(entries) + "\n    </ol>\n"
             "</nav>"
         )
 
@@ -243,8 +234,7 @@ class EpubPublisher(Publisher):
             stylesheet="styles/stylesheet.css",
         ).replace(
             f'xmlns="{self._XHTML_NAMESPACE}"',
-            f'xmlns="{self._XHTML_NAMESPACE}" '
-            f'xmlns:epub="{self._EPUB_NAMESPACE}"',
+            f'xmlns="{self._XHTML_NAMESPACE}" ' f'xmlns:epub="{self._EPUB_NAMESPACE}"',
         )
 
     def _render_bibliography(self) -> str:
@@ -262,17 +252,12 @@ class EpubPublisher(Publisher):
 
         formatter = HtmlBibliographyFormatter()
 
-        rendered_entries = [
-            formatter.format(entry)
-            for entry in entries
-        ]
+        rendered_entries = [formatter.format(entry) for entry in entries]
 
         content = (
             '<section id="bibliography" class="bibliography">\n'
             "    <h1>Bibliografía</h1>\n"
-            "    <ol>\n"
-            + "\n".join(rendered_entries)
-            + "\n    </ol>\n"
+            "    <ol>\n" + "\n".join(rendered_entries) + "\n    </ol>\n"
             "</section>"
         )
 
@@ -372,7 +357,7 @@ th {{
         language = self._typus.document.language.lower()
 
         return self._LANGUAGES.get(language, language)
-    
+
     def _render_package(
         self,
         identifier: str,
@@ -430,9 +415,9 @@ th {{
                 f"{{{self._DC_NAMESPACE}}}date",
             ).text = metadata.date
 
-        modified = datetime.now(timezone.utc).isoformat(
-            timespec="seconds"
-        ).replace("+00:00", "Z")
+        modified = (
+            datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+        )
 
         ET.SubElement(
             metadata_element,
@@ -479,9 +464,7 @@ th {{
         )
 
         # Visual table of contents.
-        has_visual_toc = (
-            "EPUB/text/toc.xhtml" in documents
-        )
+        has_visual_toc = "EPUB/text/toc.xhtml" in documents
 
         if has_visual_toc:
             ET.SubElement(
@@ -509,9 +492,7 @@ th {{
             )
 
         # Bibliography, only if its XHTML document exists.
-        has_bibliography = (
-            "EPUB/text/bibliography.xhtml" in documents
-        )
+        has_bibliography = "EPUB/text/bibliography.xhtml" in documents
 
         if has_bibliography:
             ET.SubElement(
@@ -562,7 +543,6 @@ th {{
             encoding="unicode",
             xml_declaration=True,
         )
-
 
     def _render_container(self) -> str:
         """Renders the EPUB container descriptor."""
@@ -615,9 +595,7 @@ th {{
             self._book.chapters,
             chapter_ids,
         ):
-            documents[
-                f"EPUB/text/chapter-{chapter_id}.xhtml"
-            ] = self._render_xhtml(
+            documents[f"EPUB/text/chapter-{chapter_id}.xhtml"] = self._render_xhtml(
                 title=chapter.title,
                 content=self._render_chapter(chapter, chapter_id),
                 language=language,
@@ -630,7 +608,6 @@ th {{
 
         return documents
 
-    
     def _render_epub(self) -> dict[str, str]:
         """Renders all textual EPUB resources."""
 
@@ -638,21 +615,16 @@ th {{
 
         documents = self._render_documents()
 
-        documents["EPUB/styles/stylesheet.css"] = (
-            self._render_stylesheet()
-        )
+        documents["EPUB/styles/stylesheet.css"] = self._render_stylesheet()
 
         documents["EPUB/package.opf"] = self._render_package(
             identifier,
             documents,
         )
 
-        documents["META-INF/container.xml"] = (
-            self._render_container()
-        )
+        documents["META-INF/container.xml"] = self._render_container()
 
         return documents
-
 
     def publish(self, path: str | Path) -> None:
         """Publishes the book as an EPUB file."""

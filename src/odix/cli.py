@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import argparse
@@ -103,10 +102,7 @@ def main() -> None:
             Language.EPUB.value,
         ],
         default=Language.LATEX.value,
-        help=(
-            "Output format: latex, html or epub. "
-            "Defaults to latex."
-        ),
+        help=("Output format: latex, html or epub. " "Defaults to latex."),
     )
 
     tabula_parser = subparsers.add_parser(
