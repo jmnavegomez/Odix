@@ -192,6 +192,7 @@ class Writer:
     def command_figure(
         self,
         content: str = "",
+        **kwargs,
     ) -> str:
         """Resolves a figure command.
 
@@ -206,9 +207,20 @@ class Writer:
             syntax = SYNTAX["Figure"][self._language]
 
         except KeyError as error:
-            raise ValueError(f"for language '{self._language.value}'.") from error
+            raise ValueError(
+                f"Unsupported command 'Figure' "
+                f"for language '{self._language.value}'."
+            ) from error
 
         opening = syntax.opening
+
+        if self._language in (Language.HTML, Language.EPUB):
+            label = kwargs.get("label", "")
+
+            if label:
+                label = f' id="{escape(label, quote=True)}"'
+
+            opening = opening.replace("{label}", label)
 
         return opening + content + syntax.closing
 

@@ -1,24 +1,19 @@
 # Odix - Open-source publishing system for technical books
 # Copyright (C) 2026 José Manuel Naveiro
-#
+
 # This file is part of Odix.
 #
 # Odix is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published
 # by the Free Software Foundation, either version 3 of the License,
 # or (at your option) any later version.
-#
-# Odix is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with Odix. If not, see <https://www.gnu.org/licenses/>.
+
+"""Book and publication metadata."""
 
 from __future__ import annotations
 
 from collections.abc import Iterable
+from pathlib import Path
 
 from .chapter import Chapter
 
@@ -96,10 +91,12 @@ class Book:
         metadata: Metadata,
         chapters: Iterable[Chapter],
         bibliography: Bibliography | None = None,
+        root: str | Path | None = None,
     ) -> None:
         self._metadata = metadata
         self._chapters = list(chapters)
         self._bibliography = bibliography
+        self._root = Path(root).resolve() if root is not None else Path.cwd()
 
     @property
     def metadata(self) -> Metadata:
@@ -120,3 +117,8 @@ class Book:
     def bibliography(self) -> Bibliography | None:
         """Returns the book bibliography."""
         return self._bibliography
+
+    @property
+    def root(self) -> Path:
+        """Returns the root directory of the book."""
+        return self._root

@@ -1,24 +1,22 @@
 # Odix - Open-source publishing system for technical books
 # Copyright (C) 2026 José Manuel Naveiro
-#
+
 # This file is part of Odix.
 #
 # Odix is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published
 # by the Free Software Foundation, either version 3 of the License,
 # or (at your option) any later version.
-#
+
 # This program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with Odix. If not, see <https://www.gnu.org/licenses/>.
 
 """EPUB publisher."""
 
 import html
+import mimetypes
 import re
 import unicodedata
 import uuid
@@ -63,12 +61,85 @@ class EpubPublisher(Publisher):
     _DCTERMS_NAMESPACE = "http://purl.org/dc/terms/"
     _CONTAINER_NAMESPACE = "urn:oasis:names:tc:opendocument:xmlns:container"
 
+    def __init__(self, book, typus) -> None:
+        super().__init__(book, typus)
+
+        # Maps resolved source paths to EPUB resource paths.
+        self._image_paths: dict[Path, str] = {}
+
+        # Maps EPUB resource paths to (binary content, MIME type).
+        self._image_assets: dict[str, tuple[bytes, str]] = {}
+
+    def _register_image(self, source: str) -> str:
+        """Copies an image into the EPUB resource collection."""
+
+        image_path = Path(source)
+
+        if not image_path.is_absolute():
+            image_path = self._book.root / image_path
+
+        image_path = image_path.resolve()
+
+        if image_path in self._image_paths:
+            return self._image_paths[image_path]
+
+        if not image_path.is_file():
+            raise FileNotFoundError(
+                f"Image not found: '{source}' " f"(resolved to '{image_path}')."
+            )
+
+        mime_type, _ = mimetypes.guess_type(image_path.name)
+
+        if mime_type is None or not mime_type.startswith("image/"):
+            raise ValueError(f"Unsupported image format: '{image_path.name}'.")
+
+        resource_name = (
+            f"EPUB/images/image-{len(self._image_assets) + 1:03d}"
+            f"{image_path.suffix.lower()}"
+        )
+
+        self._image_paths[image_path] = resource_name
+        self._image_assets[resource_name] = (
+            image_path.read_bytes(),
+            mime_type,
+        )
+
+        return resource_name
+
+    def _render_image_references(self, content: str) -> str:
+        """Replaces original image paths with EPUB-relative paths."""
+
+        pattern = re.compile(
+            r'(?P<opening><img\b[^>]*?\bsrc=")' r'(?P<source>[^"]+)' r'(?P<closing>")',
+            re.IGNORECASE,
+        )
+
+        def replace_image(match: re.Match) -> str:
+            source = html.unescape(match.group("source"))
+
+            # External resources are left unchanged.
+            if re.match(r"^(?:[a-z][a-z0-9+.-]*:|//)", source, re.IGNORECASE):
+                return match.group(0)
+
+            resource_path = self._register_image(source)
+            relative_path = resource_path.removeprefix("EPUB/")
+
+            return (
+                match.group("opening")
+                + html.escape("../" + relative_path, quote=True)
+                + match.group("closing")
+            )
+
+        return pattern.sub(replace_image, content)
+
     def _render_principium(self, principium: Principium) -> str:
         """Compiles a Principium into an EPUB XHTML fragment."""
 
         tabula = self._parse_principium(principium)
 
-        return Compiler(Language.EPUB).compile(tabula.ast)
+        content = Compiler(Language.EPUB).compile(tabula.ast)
+
+        return self._render_image_references(content)
 
     def _slugify(self, text: str) -> str:
         """Converts a title into an XHTML-friendly identifier."""
@@ -358,14 +429,30 @@ th {{
 
         return self._LANGUAGES.get(language, language)
 
+    def _render_image_manifest(self, manifest: ET.Element) -> None:
+        """Adds image resources to the EPUB manifest."""
+
+        for index, (resource_path, (_, mime_type)) in enumerate(
+            self._image_assets.items(),
+            start=1,
+        ):
+            ET.SubElement(
+                manifest,
+                f"{{{self._OPF_NAMESPACE}}}item",
+                {
+                    "id": f"image-{index}",
+                    "href": resource_path.removeprefix("EPUB/"),
+                    "media-type": mime_type,
+                },
+            )
+
     def _render_package(
         self,
         identifier: str,
-        documents: dict[str, str],
+        documents: dict[str, str | bytes],
     ) -> str:
         """Renders the EPUB package document."""
 
-        # Register namespaces to let ElementTree manage declarations.
         ET.register_namespace("", self._OPF_NAMESPACE)
         ET.register_namespace("dc", self._DC_NAMESPACE)
         ET.register_namespace("dcterms", self._DCTERMS_NAMESPACE)
@@ -429,7 +516,6 @@ th {{
             f"{{{self._OPF_NAMESPACE}}}manifest",
         )
 
-        # Navigation document.
         ET.SubElement(
             manifest,
             f"{{{self._OPF_NAMESPACE}}}item",
@@ -441,7 +527,6 @@ th {{
             },
         )
 
-        # Stylesheet.
         ET.SubElement(
             manifest,
             f"{{{self._OPF_NAMESPACE}}}item",
@@ -452,7 +537,6 @@ th {{
             },
         )
 
-        # Title page.
         ET.SubElement(
             manifest,
             f"{{{self._OPF_NAMESPACE}}}item",
@@ -463,7 +547,6 @@ th {{
             },
         )
 
-        # Visual table of contents.
         has_visual_toc = "EPUB/text/toc.xhtml" in documents
 
         if has_visual_toc:
@@ -477,7 +560,6 @@ th {{
                 },
             )
 
-        # Chapters.
         chapter_ids = self._get_chapter_ids()
 
         for chapter_id in chapter_ids:
@@ -491,7 +573,6 @@ th {{
                 },
             )
 
-        # Bibliography, only if its XHTML document exists.
         has_bibliography = "EPUB/text/bibliography.xhtml" in documents
 
         if has_bibliography:
@@ -505,7 +586,8 @@ th {{
                 },
             )
 
-        # Reading order.
+        self._render_image_manifest(manifest)
+
         spine = ET.SubElement(
             opf,
             f"{{{self._OPF_NAMESPACE}}}spine",
@@ -572,12 +654,12 @@ th {{
             xml_declaration=True,
         )
 
-    def _render_documents(self) -> dict[str, str]:
+    def _render_documents(self) -> dict[str, str | bytes]:
         """Renders all XHTML documents."""
 
         language = self._get_language()
 
-        documents = {
+        documents: dict[str, str | bytes] = {
             "EPUB/text/titlepage.xhtml": self._render_titlepage(language),
             "EPUB/nav.xhtml": self._render_navigation(language),
         }
@@ -608,12 +690,20 @@ th {{
 
         return documents
 
-    def _render_epub(self) -> dict[str, str]:
-        """Renders all textual EPUB resources."""
+    def _render_epub(self) -> dict[str, str | bytes]:
+        """Renders all textual and binary EPUB resources."""
+
+        # Reset resource collections for every publication.
+        self._image_paths = {}
+        self._image_assets = {}
 
         identifier = str(uuid.uuid4())
 
         documents = self._render_documents()
+
+        # Add binary image resources to the EPUB.
+        for resource_path, (content, _) in self._image_assets.items():
+            documents[resource_path] = content
 
         documents["EPUB/styles/stylesheet.css"] = self._render_stylesheet()
 
@@ -647,8 +737,16 @@ th {{
             )
 
             for filename, content in documents.items():
+
+                if isinstance(content, bytes):
+                    # Image resources are stored without compression.
+                    compress_type = zipfile.ZIP_STORED
+                else:
+                    content = content.encode("utf-8")
+                    compress_type = zipfile.ZIP_DEFLATED
+
                 epub.writestr(
                     filename,
-                    content.encode("utf-8"),
-                    compress_type=zipfile.ZIP_DEFLATED,
+                    content,
+                    compress_type=compress_type,
                 )

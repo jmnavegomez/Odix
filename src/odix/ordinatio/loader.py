@@ -1,20 +1,14 @@
 # Odix - Open-source publishing system for technical books
 # Copyright (C) 2026 José Manuel Naveiro
-#
+
 # This file is part of Odix.
 #
 # Odix is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published
 # by the Free Software Foundation, either version 3 of the License,
 # or (at your option) any later version.
-#
-# Odix is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with Odix. If not, see <https://www.gnu.org/licenses/>.
+
+"""Loads an Odix book from a YAML configuration file."""
 
 from __future__ import annotations
 
@@ -33,7 +27,8 @@ class Loader:
     @classmethod
     def load(cls, path: str | Path) -> Book:
         """Loads a book from a YAML file."""
-        path = Path(path)
+
+        path = Path(path).resolve()
 
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
 
@@ -81,12 +76,12 @@ class Loader:
                 raise ValueError("The chapter configuration is missing 'title'.")
 
             if "principia" not in chapter_data:
-                raise ValueError("The chapter configuration is missing " "'principia'.")
+                raise ValueError("The chapter configuration is missing 'principia'.")
 
             principia = []
 
             for principium_path in chapter_data["principia"]:
-                source = path.parent / principium_path
+                source = (path.parent / principium_path).resolve()
 
                 if not source.exists():
                     raise FileNotFoundError(source)
@@ -104,4 +99,5 @@ class Loader:
             metadata=metadata,
             bibliography=bibliography,
             chapters=chapters,
+            root=path.parent,
         )

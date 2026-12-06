@@ -1,3 +1,4 @@
+from base64 import b64decode
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_STORED, ZipFile
@@ -488,3 +489,112 @@ def test_visual_toc_is_not_generated_when_disabled(
 
     assert toc_item is None
     assert toc_itemref is None
+
+
+def test_publish_includes_images(
+    tmp_path: Path,
+    typus: Typus,
+) -> None:
+    """Tests that local images are included in the EPUB package."""
+
+    # Create the book directory structure.
+    image_dir = tmp_path / "img"
+    image_dir.mkdir()
+
+    chapter_dir = tmp_path / "capitulo01"
+    chapter_dir.mkdir()
+
+    # A valid 1x1 transparent PNG image.
+    image_content = b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8"
+        "/x8AAwMCAO+/pWQAAAAASUVORK5CYII="
+    )
+
+    image_path = image_dir / "test.png"
+    image_path.write_bytes(image_content)
+
+    # Create a chapter containing a figure.
+    chapter_content = """\
+::figure
+img/test.png
+Test image
+test-image
+::
+"""
+
+    (chapter_dir / "chapter.md").write_text(
+        chapter_content,
+        encoding="utf-8",
+    )
+
+    # Create the book configuration.
+    book_configuration = """\
+metadata:
+  title: Image test
+  author: Odix
+
+chapters:
+  - title: Chapter
+    principia:
+      - capitulo01/chapter.md
+"""
+
+    book_file = tmp_path / "book.yml"
+    book_file.write_text(
+        book_configuration,
+        encoding="utf-8",
+    )
+
+    # Load the book and publish the EPUB.
+    book = Loader.load(book_file)
+    publisher = EpubPublisher(book, typus)
+
+    epub_path = tmp_path / "image_test.epub"
+    publisher.publish(epub_path)
+
+    assert epub_path.is_file()
+
+    # Check the image resource inside the EPUB.
+    image_resource = "EPUB/images/image-001.png"
+
+    with ZipFile(epub_path, "r") as epub:
+        filenames = epub.namelist()
+
+        assert image_resource in filenames
+
+        # Check that the image is stored without compression.
+        image_info = epub.getinfo(image_resource)
+
+        assert image_info.compress_type == ZIP_STORED
+
+        # Check that the original image bytes are preserved.
+        assert epub.read(image_resource) == image_content
+
+        # Check the XHTML image reference.
+        chapter_xhtml = epub.read("EPUB/text/chapter-chapter.xhtml").decode("utf-8")
+
+        assert '<img src="../images/image-001.png">' in chapter_xhtml
+
+        # Check the image registration in the OPF manifest.
+        package = ET.fromstring(epub.read("EPUB/package.opf"))
+
+        namespace = {
+            "opf": "http://www.idpf.org/2007/opf",
+        }
+
+        image_items = package.findall(
+            ".//opf:manifest/opf:item",
+            namespace,
+        )
+
+        image_item = next(
+            (
+                item
+                for item in image_items
+                if item.get("href") == "images/image-001.png"
+            ),
+            None,
+        )
+
+        assert image_item is not None
+        assert image_item.get("media-type") == "image/png"

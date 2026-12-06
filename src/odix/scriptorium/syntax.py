@@ -439,11 +439,11 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "\n" "\\end{figure}" "\n" "\n",
         ),
         Language.HTML: Syntax(
-            "<figure>",
+            "<figure{label}>",
             "</figure>",
         ),
         Language.EPUB: Syntax(
-            "<figure>",
+            "<figure{label}>",
             "</figure>",
         ),
         Language.MARKDOWN: Syntax("", ""),

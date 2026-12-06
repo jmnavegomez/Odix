@@ -343,8 +343,37 @@ class MarkupVisitor(Visitor):
         if not node.children:
             return ""
 
-        content = self.visit_children(node)
+        if self._writer._language.value == "latex":
+            content = self.visit_children(node)
+
+            return self._writer.command_figure(
+                content,
+            )
+
+        image = next(
+            (child for child in node.children if isinstance(child, Image)),
+            None,
+        )
+
+        caption = next(
+            (child for child in node.children if isinstance(child, Caption)),
+            None,
+        )
+
+        label = next(
+            (child for child in node.children if isinstance(child, Label)),
+            None,
+        )
+
+        content = ""
+
+        if image is not None:
+            content += self.visit(image)
+
+        if caption is not None:
+            content += self.visit(caption)
 
         return self._writer.command_figure(
             content,
+            label=label.key if label is not None else "",
         )
