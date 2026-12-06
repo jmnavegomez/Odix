@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 import argparse
@@ -75,7 +76,8 @@ def main() -> None:
         description=(
             "Build a book from its YAML configuration file. "
             "The output format can be specified at the end "
-            "of the command. LaTeX is used by default."
+            "of the command. Supported formats are LaTeX, HTML "
+            "and EPUB. LaTeX is used by default."
         ),
     )
 
@@ -98,9 +100,13 @@ def main() -> None:
         choices=[
             Language.LATEX.value,
             Language.HTML.value,
+            Language.EPUB.value,
         ],
         default=Language.LATEX.value,
-        help=("Output format: latex or html. " "Defaults to latex."),
+        help=(
+            "Output format: latex, html or epub. "
+            "Defaults to latex."
+        ),
     )
 
     tabula_parser = subparsers.add_parser(

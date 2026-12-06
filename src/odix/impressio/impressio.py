@@ -24,6 +24,7 @@ from odix.ordinatio import Book
 from odix.scriptorium import Language
 from odix.typus import Typus
 
+from .publishers.epub import EpubPublisher
 from .publishers.html import HtmlPublisher
 from .publishers.latex import LatexPublisher
 
@@ -62,6 +63,7 @@ class Impressio:
         publishers = {
             Language.LATEX: LatexPublisher,
             Language.HTML: HtmlPublisher,
+            Language.EPUB: EpubPublisher,
         }
 
         try:
