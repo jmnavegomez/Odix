@@ -420,6 +420,14 @@ th {{
 .bibliography a {{
     overflow-wrap: anywhere;
 }}
+
+.math-block {{
+    margin: 1em 0;
+    padding: 0.5em 1em;
+    text-align: center;
+    font-family: monospace;
+}}
+
 """
 
     def _get_language(self) -> str:

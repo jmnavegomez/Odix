@@ -272,15 +272,15 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
     "MathBlock": {
         Language.LATEX: Syntax(
             "\n" r"\begin{equation}" "\n",
-            "\n" "{label}" r"\end{equation}" "\n",
+            "\n" r"\label{{label}}" r"\end{equation}" "\n",
         ),
         Language.HTML: Syntax(
-            r"\[",
-            r"\]",
+            '<div class="math-block"{label}>',
+            "</div>",
         ),
         Language.EPUB: Syntax(
-            r"\[",
-            r"\]",
+            '<div class="math-block"{label}>',
+            "</div>",
         ),
         Language.MARKDOWN: Syntax(
             "$$\n",
@@ -391,13 +391,20 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
     },
     "CrossReference": {
         Language.LATEX: Syntax(
-            r"\ref{",
-            r"}",
+            r"\ref{{target}}",
+            "",
         ),
-        Language.HTML: Syntax("", ""),
+        Language.HTML: Syntax(
+            '<a href="#ref-{target}">',
+            "</a>",
+        ),
+        Language.EPUB: Syntax(
+            '<a href="#ref-{target}">',
+            "</a>",
+        ),
         Language.MARKDOWN: Syntax(
-            "$$",
-            "$$",
+            "[",
+            "](#{target})",
         ),
     },
     "Row": {

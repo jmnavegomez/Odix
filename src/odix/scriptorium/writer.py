@@ -161,24 +161,30 @@ class Writer:
         content: str = "",
         **kwargs,
     ) -> str:
-        """Resolves a mathblock command."""
+        """Resolves a math block command."""
 
         try:
             syntax = SYNTAX["MathBlock"][self._language]
 
         except KeyError as error:
-            raise ValueError(f"for language '{self._language.value}'.") from error
-
-        opening = syntax.opening
+            raise ValueError(
+                f"Unsupported command 'MathBlock' "
+                f"for language '{self._language.value}'."
+            ) from error
 
         label = kwargs.get("label", "")
 
-        closing = syntax.closing
+        if self._language == Language.LATEX:
+            label_markup = label
 
-        closing = closing.replace(
-            "{label}",
-            label,
-        )
+        elif self._language in (Language.HTML, Language.EPUB):
+            label_markup = f' id="ref-{escape(label, quote=True)}"' if label else ""
+
+        else:
+            label_markup = ""
+
+        opening = syntax.opening.replace("{label}", label_markup)
+        closing = syntax.closing.replace("{label}", label_markup)
 
         return opening + content + closing
 
@@ -211,7 +217,7 @@ class Writer:
             label = kwargs.get("label", "")
 
             if label:
-                label = f' id="{escape(label, quote=True)}"'
+                label = f' id = "ref-{escape(label, quote=True)}"'
 
             opening = opening.replace("{label}", label)
 
@@ -291,5 +297,33 @@ class Writer:
             key = escape(key, quote=True)
 
         opening = syntax.opening.replace("{key}", key)
+
+        return opening + content + syntax.closing
+
+    def command_crossreference(
+        self,
+        content: str = "reference",
+        **kwargs,
+    ) -> str:
+        """Resolves a cross-reference command."""
+
+        try:
+            syntax = SYNTAX["CrossReference"][self._language]
+
+        except KeyError as error:
+            raise ValueError(
+                f"Unsupported command 'CrossReference' "
+                f"for language '{self._language.value}'."
+            ) from error
+
+        target = kwargs.get("target", "")
+
+        if self._language in (Language.HTML, Language.EPUB):
+            target = escape(target, quote=True)
+
+        opening = syntax.opening.replace(
+            "{target}",
+            target,
+        )
 
         return opening + content + syntax.closing

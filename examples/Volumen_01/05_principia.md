@@ -28,15 +28,20 @@ The basic flow is:
 
 ```
 Principium
-↓
+    |
+    v
 Lexer
-↓
+    |
+    v
 Parser
-↓
+    |
+    v
 Tabula
-↓
+    |
+    v
 Scriptorium
-↓
+    |
+    v
 LaTeX
 
 ```

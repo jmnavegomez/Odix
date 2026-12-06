@@ -41,7 +41,8 @@ Different forms of emphasis can be used to distinguish important elements within
 For example:
 
 ```text
-The **important** parameter is **·optional·**, while `None` represents the absence of a value.
+The **important** parameter is **·optional·**, 
+while `None` represents the absence of a value.
 ```
 
 ## Summary

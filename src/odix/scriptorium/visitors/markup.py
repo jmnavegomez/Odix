@@ -215,9 +215,9 @@ class MarkupVisitor(Visitor):
     ) -> str:
         """Visits a cross reference."""
 
-        return self._writer.command(
-            "CrossReference",
-            node.key,
+        return self._writer.command_crossreference(
+            content=node.key,
+            target=node.key,
         )
 
     def visit_label(
@@ -246,11 +246,14 @@ class MarkupVisitor(Visitor):
         self,
         node: MathBlock,
     ) -> str:
+        """Visits a math block."""
+
         label = next(
             (child for child in node.children if isinstance(child, Label)),
             None,
         )
-        label_markup = self.visit(label) if label is not None else ""
+
+        label_markup = label.key if label is not None else ""
 
         return self._writer.command_mathblock(
             node.expression,

@@ -14,13 +14,17 @@ The basic workflow is:
 
 ```
 Principia
-    ↓
+    |
+    v
 book.yml
-    ↓
+    |
+    v
 Odix
-    ↓
+    |
+    v
 LaTeX
-    ↓
+    |
+    v
 PDF
 ```
 

@@ -30,11 +30,14 @@ The publication workflow is therefore:
 
 ```
 book.yml + typus.yml
-↓
+|
+    v
 odix build
-↓
+|
+    v
 LaTeX
-↓
+|
+    v
 PDF
 
 ```
@@ -73,13 +76,17 @@ In simplified form:
 
 ```
 Principia
-    ↓
+    |
+    v
 Tabula
-    ↓
+    |
+    v
 Ordinatio + Typus
-    ↓
+    |
+    v
 Impressio
-    ↓
+    |
+    v
 LaTeX
 ```
 

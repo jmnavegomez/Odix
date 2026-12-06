@@ -9,6 +9,12 @@ from odix.exceptions import OdixError
 from odix.scriptorium.language import Language
 from odix.tabula import Serializer
 
+SUFFIX = {
+    "html": ".html",
+    "epub": ".epub",
+    "latex": ".tex",
+}
+
 
 def build(
     book_file: Path,
@@ -32,7 +38,7 @@ def build(
     )
 
     output = book_file.with_suffix(
-        f".{language.value}",
+        f"{SUFFIX[language.value]}",
     )
 
     impressio.publish(

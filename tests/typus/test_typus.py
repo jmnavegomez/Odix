@@ -84,6 +84,7 @@ def test_load_default_typus():
         "titlesec",
         "tcolorbox",
         "colortbl",
+        "hyperref",
     ]
 
 

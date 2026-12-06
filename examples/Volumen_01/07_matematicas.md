@@ -6,7 +6,7 @@ Odix supports both inline mathematical expressions and displayed mathematical bl
 
 ## Inline mathematics
 
-An inline mathematical expression is enclosed between `$` symbols:
+An inline mathematical expression is enclosed between `\$` symbols:
 
 ```text
 $E = mc^2$
@@ -91,13 +91,15 @@ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
 mathematics
 ::
 
-This allows technical and scientific content to be written directly alongside the mathematical expressions it requires ··mathematics··.
+This allows technical and scientific content to be written directly alongside the mathematical expressions it requires $$mathematics$$.
+
+An example od cite, ··smith2022··.
 
 ## Summary
 
 Odix provides two ways of writing mathematics:
 
-+ inline expressions using `$...$`;
++ inline expressions using `\$...\$`;
 + mathematical blocks using the `::math` directive.
 
 Inline mathematics is intended for expressions that form part of a sentence, while mathematical blocks are intended for standalone expressions.

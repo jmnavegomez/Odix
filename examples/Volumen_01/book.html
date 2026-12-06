@@ -185,13 +185,17 @@
 </li><li><p> <code>Principia</code> contain the actual content.</p>
 </li></ul><p>The basic workflow is:</p>
 <pre><code>Principia
-    ↓
+    |
+    v
 book.yml
-    ↓
+    |
+    v
 Odix
-    ↓
+    |
+    v
 LaTeX
-    ↓
+    |
+    v
 PDF
 </code></pre><p>This guide explains how to create and publish a book with Odix, starting with the <code>build</code> command and progressively introducing the different elements available to the author.</p>
 <p>The examples in this guide are intended to be practical and can be used as a starting point for creating your own Odix projects.</p>
@@ -211,11 +215,14 @@ PDF
 <p>The generated file can then be compiled with a LaTeX distribution to produce the final PDF.</p>
 <p>The publication workflow is therefore:</p>
 <pre><code>book.yml + typus.yml
-↓
+|
+    v
 odix build
-↓
+|
+    v
 LaTeX
-↓
+|
+    v
 PDF
 
 </code></pre><h3>Project structure</h3>
@@ -236,13 +243,17 @@ odix build book.yml --typus typus.yml
 <p>The result is a complete LaTeX document ready for compilation.</p>
 <p>In simplified form:</p>
 <pre><code>Principia
-    ↓
+    |
+    v
 Tabula
-    ↓
+    |
+    v
 Ordinatio + Typus
-    ↓
+    |
+    v
 Impressio
-    ↓
+    |
+    v
 LaTeX
 </code></pre><p>The <code>build</code> command therefore does not directly generate the final PDF. It generates the LaTeX source from which the PDF can subsequently be compiled.</p>
 <hr class="page-break">
@@ -467,15 +478,20 @@ chapters:
 <p>Odix parses the source file and converts it into its internal document representation before generating the final publication.</p>
 <p>The basic flow is:</p>
 <pre><code>Principium
-↓
+    |
+    v
 Lexer
-↓
+    |
+    v
 Parser
-↓
+    |
+    v
 Tabula
-↓
+    |
+    v
 Scriptorium
-↓
+    |
+    v
 LaTeX
 
 </code></pre><p>This process allows Odix to treat the document as a structured publication rather than as a collection of formatted text.</p>
@@ -595,7 +611,7 @@ fig-python (label)
 <p>Mathematical expressions can be included in a Principium using the mathematical syntax provided by Odix.</p>
 <p>Odix supports both inline mathematical expressions and displayed mathematical blocks.</p>
 <h3>Inline mathematics</h3>
-<p>An inline mathematical expression is enclosed between <code>$</code> symbols:</p>
+<p>An inline mathematical expression is enclosed between <code>\$</code> symbols:</p>
 <pre><code>$E = mc^2$
 </code></pre><p>The expression is included as part of the surrounding text.</p>
 <p>For example:</p>
@@ -636,10 +652,11 @@ The solutions of a quadratic equation are given by:
 ::math
 x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
 ::
-</code></pre><div class="math-block" id="ref-mathematics">x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}</div><p>This allows technical and scientific content to be written directly alongside the mathematical expressions it requires <a href="#ref-mathematics">[mathematics]</a>.</p>
+</code></pre><div class="math-block" id="ref-mathematics">x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}</div><p>This allows technical and scientific content to be written directly alongside the mathematical expressions it requires <a href="#ref-mathematics">mathematics</a>.</p>
+<p>An example od cite, <a href="#ref-smith2022">[smith2022]</a>.</p>
 <h3>Summary</h3>
 <p>Odix provides two ways of writing mathematics:</p>
-<ul><li><p> inline expressions using <code>$...$</code>;</p>
+<ul><li><p> inline expressions using <code>\$...\$</code>;</p>
 </li><li><p> mathematical blocks using the <code>::math</code> directive.</p>
 </li></ul><p>Inline mathematics is intended for expressions that form part of a sentence, while mathematical blocks are intended for standalone expressions.</p>
 <p>Mathematical expressions use LaTeX notation and are included directly in the generated LaTeX document.</p>
@@ -723,7 +740,8 @@ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
 </code></pre><h3>Combining emphasis</h3>
 <p>Different forms of emphasis can be used to distinguish important elements within technical text.</p>
 <p>For example:</p>
-<pre><code>The **important** parameter is **·optional·**, while `None` represents the absence of a value.
+<pre><code>The **important** parameter is **·optional·**, 
+while `None` represents the absence of a value.
 </code></pre><h3>Summary</h3>
 <p>Text formatting can be used to improve the readability of a Principium without changing its structure.</p>
 <p>The main inline formatting elements are:</p>
