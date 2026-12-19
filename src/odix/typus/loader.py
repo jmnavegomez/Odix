@@ -74,6 +74,8 @@ class Loader:
         layout = document_data["layout"]
         numbering = document_data["numbering"]
         language = document_data["language"]
+        appearance = document_data.get("appearance", {})
+        colors = appearance.get("colors", {})
 
         margins = Margins(
             top=margins_data["top"],
@@ -97,6 +99,7 @@ class Loader:
             page_numbering_position=(numbering["position"]),
             language=language,
             packages=list(document_data["packages"]),
+            colors=colors,
         )
 
         return document

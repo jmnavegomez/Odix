@@ -20,6 +20,24 @@ from __future__ import annotations
 
 from .margins import Margins
 
+_DEFAULT_COLORS = {
+    "primary": "#24527A",
+    "secondary": "#4F81A1",
+    "text": "#263B4A",
+    "code_background": "#E8F3E8",
+    "code_border": "#6B9F75",
+    "code_text": "#263B2B",
+    "inline_code_background": "#F4F6F8",
+    "table_header_background": "#DCEAF5",
+    "table_header_text": "#263B4A",
+    "table_alternate_background": "#EDF4FA",
+    "table_border": "#CBD8E2",
+    "quote_background": "#F4F6F8",
+    "quote_border": "#4F81A1",
+    "math_background": "#F4F6F8",
+    "math_border": "#CBD8E2",
+}
+
 
 class DocumentStyle:
     """Defines the global style of an Odix document."""
@@ -40,6 +58,7 @@ class DocumentStyle:
         page_numbering_position: str,
         language: str,
         packages: list[str],
+        colors: dict[str, str] | None = None,
     ) -> None:
         self._document_class = document_class
         self._page_size = page_size
@@ -55,6 +74,10 @@ class DocumentStyle:
         self._page_numbering_position = page_numbering_position
         self._language = language
         self._packages = list(packages)
+        self._colors = {
+            **_DEFAULT_COLORS,
+            **(colors or {}),
+        }
 
     @property
     def document_class(self) -> str:
@@ -125,3 +148,8 @@ class DocumentStyle:
     def packages(self) -> list[str]:
         """Returns the required LaTeX packages."""
         return self._packages
+
+    @property
+    def colors(self) -> dict[str, str]:
+        """Returns the document color palette."""
+        return self._colors.copy()

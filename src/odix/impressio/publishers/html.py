@@ -173,6 +173,7 @@ class HtmlPublisher(Publisher):
         """Renders the document CSS."""
 
         document = self._typus.document
+        colors = document.colors
 
         font = self._FONTS.get(
             document.font.lower(),
@@ -181,14 +182,34 @@ class HtmlPublisher(Publisher):
 
         font_size = document.font_size
         line_spacing = document.line_spacing
-
         margins = document.margins
 
         return f"""
         :root {{
+            --odix-primary: {colors["primary"]};
+            --odix-secondary: {colors["secondary"]};
+            --odix-text: {colors["text"]};
+
+            --odix-code-background: {colors["code_background"]};
+            --odix-code-border: {colors["code_border"]};
+            --odix-code-text: {colors["code_text"]};
+            --odix-inline-code-background: {colors["inline_code_background"]};
+
+            --odix-table-header: {colors["table_header_background"]};
+            --odix-table-header-text: {colors["table_header_text"]};
+            --odix-table-alternate: {colors["table_alternate_background"]};
+            --odix-table-border: {colors["table_border"]};
+
+            --odix-quote-background: {colors["quote_background"]};
+            --odix-quote-border: {colors["quote_border"]};
+
+            --odix-math-background: {colors["math_background"]};
+            --odix-math-border: {colors["math_border"]};
+
             font-family: {font};
             font-size: {font_size};
             line-height: {line_spacing};
+            color: var(--odix-text);
         }}
 
         body {{
@@ -197,9 +218,17 @@ class HtmlPublisher(Publisher):
             padding: 2rem;
         }}
 
+        h1, h2, h3 {{
+            color: var(--odix-primary);
+        }}
+
+        h4, h5, h6 {{
+            color: var(--odix-secondary);
+        }}
+
         pre {{
-            background-color: #e8f3e8;
-            border-left: 4px solid #6b9f75;
+            background-color: var(--odix-code-background);
+            border-left: 4px solid var(--odix-code-border);
             border-radius: 4px;
             padding: 1rem;
             margin: 1.5rem 0;
@@ -210,7 +239,38 @@ class HtmlPublisher(Publisher):
             font-family: monospace;
             font-size: 0.9em;
             line-height: 1.5;
-            color: #263b2b;
+            color: var(--odix-code-text);
+            background: none;
+            padding: 0;
+        }}
+
+        p code,
+        li code {{
+            font-family: monospace;
+            font-size: 0.9em;
+            background-color: var(--odix-inline-code-background);
+            padding: 0.1em 0.3em;
+            border-radius: 3px;
+        }}
+
+        blockquote,
+        aside {{
+            margin: 1.5rem 0;
+            padding: 0.8rem 1rem;
+            background-color: var(--odix-quote-background);
+            border-left: 4px solid var(--odix-quote-border);
+            border-radius: 3px;
+        }}
+
+        .math-block {{
+            margin: 1.5rem 0;
+            padding: 0.8rem 1rem;
+            text-align: center;
+            font-family: monospace;
+            background-color: var(--odix-math-background);
+            border-left: 3px solid var(--odix-math-border);
+            border-radius: 3px;
+            overflow-wrap: anywhere;
         }}
 
         #title-page {{
@@ -219,10 +279,14 @@ class HtmlPublisher(Publisher):
             padding: 4rem 0;
         }}
 
+        #title-page h1 {{
+            color: var(--odix-primary);
+        }}
+
         #table-of-contents {{
             margin: 3rem 0;
             padding-bottom: 2rem;
-            border-bottom: 1px solid #cccccc;
+            border-bottom: 1px solid var(--odix-table-border);
         }}
 
         #table-of-contents ul {{
@@ -251,20 +315,20 @@ class HtmlPublisher(Publisher):
             font-size: 0.95em;
         }}
 
-        thead {{
-            background-color: #dceaf5;
-            color: #263b4a;
-        }}
-
         th,
         td {{
             padding: 0.65rem 0.85rem;
-            border: 1px solid #cbd8e2;
+            border: 1px solid var(--odix-table-border);
             text-align: left;
         }}
 
+        thead {{
+            background-color: var(--odix-table-header);
+            color: var(--odix-table-header-text);
+        }}
+
         tbody tr:nth-child(even) {{
-            background-color: #edf4fa;
+            background-color: var(--odix-table-alternate);
         }}
 
         tbody tr:nth-child(odd) {{
@@ -276,13 +340,13 @@ class HtmlPublisher(Publisher):
         }}
 
         tbody tr:hover {{
-            background-color: #dceaf5;
+            background-color: var(--odix-table-header);
         }}
 
         .bibliography {{
             margin-top: 3rem;
             padding-top: 1.5rem;
-            border-top: 1px solid #cccccc;
+            border-top: 1px solid var(--odix-table-border);
         }}
 
         .bibliography h2 {{
@@ -300,13 +364,6 @@ class HtmlPublisher(Publisher):
 
         .bibliography a {{
             overflow-wrap: anywhere;
-        }}
-        
-        .math-block {{
-            margin: 1em 0;
-            padding: 0.5em 1em;
-            text-align: center;
-            font-family: monospace;
         }}
 
         @media print {{

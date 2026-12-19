@@ -289,15 +289,14 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
     },
     "CodeBlock": {
         Language.LATEX: Syntax(
-            "\n"
-            "\n"
-            r"\begin{tcolorbox}"
+            "\n\n"
+            r"\begin{odixcode}"
             "\n"
             r"\scriptsize"
             "\n"
-            r" \begin{verbatim}"
+            r"\begin{verbatim}"
             "\n",
-            r"\end{verbatim}" "\n" r"\end{tcolorbox}" "\n",
+            r"\end{verbatim}" "\n" r"\end{odixcode}" "\n",
         ),
         Language.HTML: Syntax(
             "<pre><code>",
@@ -314,8 +313,8 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
     },
     "Quote": {
         Language.LATEX: Syntax(
-            "\n" r"\begin{quote}" "\n",
-            r"\end{quote}" "\n",
+            "\n" r"\begin{odixquote}" "\n",
+            r"\end{odixquote}" "\n",
         ),
         Language.HTML: Syntax(
             "<blockquote>",
@@ -365,8 +364,8 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
     },
     "Table": {
         Language.LATEX: Syntax(
-            "\n" r"\begin{tcolorbox}" "\n" r"\begin{tabular}{{{structure}}}" "\n",
-            "\n" r"\end{tabular}" "\n" "{caption}" "{label}" r"\end{tcolorbox}" "\n",
+            "\n" r"\begin{odixtable}" "\n" r"\begin{tabular}{{{structure}}}" "\n",
+            "\n" r"\end{tabular}" "\n" "{caption}" "{label}" r"\end{odixtable}" "\n",
         ),
         Language.HTML: Syntax(
             "<table{label}>",

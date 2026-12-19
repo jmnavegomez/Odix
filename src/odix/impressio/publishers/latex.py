@@ -159,6 +159,7 @@ class LatexPublisher(Publisher):
         document = self._typus.document
         margins = document.margins
         language = document.language
+        colors = document.colors
 
         options = [
             document.font_size,
@@ -178,14 +179,23 @@ class LatexPublisher(Publisher):
             rf"\documentclass[{','.join(options)}]" rf"{{{document.document_class}}}"
         )
 
-        packages = "\n".join(
-            rf"\usepackage{{{package}}}" for package in document.packages
-        )
+        # Pass the table option before loading xcolor.
+        packages = [
+            r"\PassOptionsToPackage{table}{xcolor}",
+            r"\usepackage{xcolor}",
+            *[
+                rf"\usepackage{{{package}}}"
+                for package in document.packages
+                if package not in ("xcolor", "tcolorbox", "hyperref")
+            ],
+            r"\usepackage{tcolorbox}",
+            r"\tcbuselibrary{skins,breakable,listings}",
+        ]
 
         font_package = self._FONTS[document.font]
 
         if font_package is not None:
-            packages += "\n" + rf"\usepackage{{{font_package}}}"
+            packages.append(rf"\usepackage{{{font_package}}}")
 
         geometry = (
             f"\\usepackage["
@@ -206,8 +216,7 @@ class LatexPublisher(Publisher):
                     [
                         r"\usepackage{fancyhdr}",
                         r"\pagestyle{fancy}",
-                        r"",
-                        r"\fancyhf{} % Limpia encabezados y pies",
+                        r"\fancyhf{}",
                         r"\fancyhead[R]{\thepage}",
                     ]
                 )
@@ -216,40 +225,124 @@ class LatexPublisher(Publisher):
                     [
                         r"\usepackage{fancyhdr}",
                         r"\pagestyle{fancy}",
-                        r"",
-                        r"\fancyhf{} % Limpia encabezados y pies",
+                        r"\fancyhf{}",
                         r"\fancyfoot[C]{\thepage}",
                     ]
                 )
 
-        style = "\n".join(
-            [
-                r"\setcounter{secnumdepth}{1}",
-                r"\setstretch{1.25}",
-                "",
-                r"\definecolor{chaptercolor}{HTML}{24527A}",
-                r"\definecolor{primary}{HTML}{24527A}",
-                r"\definecolor{secondary}{HTML}{4F81A1}",
-                r"\definecolor{codebg}{HTML}{F4F6F8}",
-                "",
-                r"\titleformat{\chapter}",
-                r"  {\Huge\bfseries\color{chaptercolor}}",
-                r"  {\thechapter}",
-                r"  {1em}",
-                r"  {}",
-            ]
-        )
+        def latex_color(name: str) -> str:
+            """Converts a CSS hexadecimal color into a LaTeX color value."""
+
+            return colors[name].lstrip("#").upper()
+
+        color_definitions = [
+            rf"\definecolor{{primary}}{{HTML}}{{{latex_color('primary')}}}",
+            rf"\definecolor{{secondary}}{{HTML}}{{{latex_color('secondary')}}}",
+            rf"\definecolor{{textcolor}}{{HTML}}{{{latex_color('text')}}}",
+            rf"\definecolor{{codebackground}}{{HTML}}{{{latex_color('code_background')}}}",
+            rf"\definecolor{{codeborder}}{{HTML}}{{{latex_color('code_border')}}}",
+            rf"\definecolor{{codetext}}{{HTML}}{{{latex_color('code_text')}}}",
+            rf"\definecolor{{tableheader}}{{HTML}}{{{latex_color('table_header_background')}}}",
+            rf"\definecolor{{tablealternate}}{{HTML}}{{{latex_color('table_alternate_background')}}}",
+            rf"\definecolor{{tableborder}}{{HTML}}{{{latex_color('table_border')}}}",
+            rf"\definecolor{{quotebackground}}{{HTML}}{{{latex_color('quote_background')}}}",
+            rf"\definecolor{{quoteborder}}{{HTML}}{{{latex_color('quote_border')}}}",
+            rf"\definecolor{{mathbackground}}{{HTML}}{{{latex_color('math_background')}}}",
+            rf"\definecolor{{mathborder}}{{HTML}}{{{latex_color('math_border')}}}",
+        ]
+
+        boxes = [
+            r"\tcbset{",
+            r"  odixbase/.style={",
+            r"    enhanced,",
+            r"    breakable,",
+            r"    boxrule=0pt,",
+            r"    leftrule=3pt,",
+            r"    arc=2pt,",
+            r"    boxsep=4pt,",
+            r"    left=6pt,",
+            r"    right=6pt,",
+            r"    top=6pt,",
+            r"    bottom=6pt,",
+            r"  }",
+            r"}",
+            "",
+            r"\newtcblisting{odixcode}{",
+            r"  odixbase,",
+            r"  listing only,",
+            r"  colback=codebackground,",
+            r"  colframe=codeborder,",
+            r"  listing options={",
+            r"    basicstyle=\color{codetext}\scriptsize\ttfamily,",
+            r"    breaklines=true,",
+            r"  },",
+            r"}",
+            "",
+            r"\newtcolorbox{odixquote}{",
+            r"  odixbase,",
+            r"  colback=quotebackground,",
+            r"  colframe=quoteborder,",
+            r"  coltext=textcolor,",
+            r"}",
+            "",
+            r"\newtcolorbox{odixmath}{",
+            r"  odixbase,",
+            r"  colback=mathbackground,",
+            r"  colframe=mathborder,",
+            r"  coltext=textcolor,",
+            r"  halign=center,",
+            r"}",
+            "",
+            r"\newtcolorbox{odixtable}{",
+            r"  odixbase,",
+            r"  colback=white,",
+            r"  colframe=tableborder,",
+            r"  coltext=textcolor,",
+            r"  boxrule=0.4pt,",
+            r"  leftrule=0.4pt,",
+            r"  before upper={\rowcolors{1}{tablealternate}{white}},",
+            r"}",
+        ]
+
+        style = [
+            r"\setcounter{secnumdepth}{1}",
+            rf"\setstretch{{{document.line_spacing}}}",
+            "",
+            *color_definitions,
+            "",
+            *boxes,
+            "",
+            r"\titleformat{\chapter}",
+            r"  {\Huge\bfseries\color{primary}}",
+            r"  {\thechapter}",
+            r"  {1em}",
+            r"  {}",
+            "",
+            r"\titleformat{\section}",
+            r"  {\Large\bfseries\color{primary}}",
+            r"  {\thesection}",
+            r"  {1em}",
+            r"  {}",
+            "",
+            r"\titleformat{\subsection}",
+            r"  {\large\bfseries\color{secondary}}",
+            r"  {\thesubsection}",
+            r"  {1em}",
+            r"  {}",
+        ]
 
         return "\n".join(
             [
                 document_class,
                 "",
-                packages,
+                "\n".join(packages),
                 geometry,
                 babel,
                 "",
                 numbering,
-                style,
+                "\n".join(style),
+                "",
+                r"\usepackage{hyperref}",
             ]
         )
 

@@ -342,18 +342,42 @@ class EpubPublisher(Publisher):
         """Renders the EPUB stylesheet."""
 
         document = self._typus.document
+        colors = document.colors
 
         font = self._FONTS.get(
             document.font.lower(),
             "serif",
         )
 
+        font_size = document.font_size
         line_spacing = document.line_spacing
 
         return f"""
 :root {{
+    --odix-primary: {colors["primary"]};
+    --odix-secondary: {colors["secondary"]};
+    --odix-text: {colors["text"]};
+
+    --odix-code-background: {colors["code_background"]};
+    --odix-code-border: {colors["code_border"]};
+    --odix-code-text: {colors["code_text"]};
+    --odix-inline-code-background: {colors["inline_code_background"]};
+
+    --odix-table-header: {colors["table_header_background"]};
+    --odix-table-header-text: {colors["table_header_text"]};
+    --odix-table-alternate: {colors["table_alternate_background"]};
+    --odix-table-border: {colors["table_border"]};
+
+    --odix-quote-background: {colors["quote_background"]};
+    --odix-quote-border: {colors["quote_border"]};
+
+    --odix-math-background: {colors["math_background"]};
+    --odix-math-border: {colors["math_border"]};
+
     font-family: {font};
+    font-size: {font_size};
     line-height: {line_spacing};
+    color: var(--odix-text);
 }}
 
 body {{
@@ -362,6 +386,13 @@ body {{
 }}
 
 h1, h2, h3 {{
+    color: var(--odix-primary);
+    line-height: 1.2;
+    page-break-after: avoid;
+}}
+
+h4, h5, h6 {{
+    color: var(--odix-secondary);
     line-height: 1.2;
     page-break-after: avoid;
 }}
@@ -375,12 +406,43 @@ pre {{
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     padding: 0.8em;
-    border-left: 3px solid #6b9f75;
-    background-color: #e8f3e8;
+    margin: 1em 0;
+    border-left: 3px solid var(--odix-code-border);
+    background-color: var(--odix-code-background);
 }}
 
 pre code {{
     font-family: monospace;
+    font-size: 0.9em;
+    color: var(--odix-code-text);
+    background: none;
+    padding: 0;
+}}
+
+p code,
+li code {{
+    font-family: monospace;
+    font-size: 0.9em;
+    background-color: var(--odix-inline-code-background);
+    padding: 0.1em 0.3em;
+}}
+
+blockquote,
+aside {{
+    margin: 1em 0;
+    padding: 0.8em 1em;
+    border-left: 3px solid var(--odix-quote-border);
+    background-color: var(--odix-quote-background);
+}}
+
+.math-block {{
+    margin: 1em 0;
+    padding: 0.8em 1em;
+    text-align: center;
+    font-family: monospace;
+    background-color: var(--odix-math-background);
+    border-left: 3px solid var(--odix-math-border);
+    overflow-wrap: anywhere;
 }}
 
 img {{
@@ -396,8 +458,21 @@ table {{
 
 th, td {{
     padding: 0.5em;
-    border: 1px solid #cbd8e2;
+    border: 1px solid var(--odix-table-border);
     text-align: left;
+}}
+
+thead {{
+    background-color: var(--odix-table-header);
+    color: var(--odix-table-header-text);
+}}
+
+tr:nth-child(even) {{
+    background-color: var(--odix-table-alternate);
+}}
+
+tr:nth-child(odd) {{
+    background-color: #ffffff;
 }}
 
 th {{
@@ -407,6 +482,10 @@ th {{
 #title-page {{
     text-align: center;
     margin-top: 20%;
+}}
+
+#title-page h1 {{
+    color: var(--odix-primary);
 }}
 
 #table-of-contents {{
@@ -420,14 +499,6 @@ th {{
 .bibliography a {{
     overflow-wrap: anywhere;
 }}
-
-.math-block {{
-    margin: 1em 0;
-    padding: 0.5em 1em;
-    text-align: center;
-    font-family: monospace;
-}}
-
 """
 
     def _get_language(self) -> str:

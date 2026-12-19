@@ -27,6 +27,28 @@ document:
 
   language: spanish
 
+  appearance:
+    colors:
+      primary: "#24527A"
+      secondary: "#4F81A1"
+      text: "#263B4A"
+
+      code_background: "#E8F3E8"
+      code_border: "#6B9F75"
+      code_text: "#263B2B"
+      inline_code_background: "#F4F6F8"
+
+      table_header_background: "#DCEAF5"
+      table_header_text: "#263B4A"
+      table_alternate_background: "#EDF4FA"
+      table_border: "#CBD8E2"
+
+      quote_background: "#F4F6F8"
+      quote_border: "#4F81A1"
+
+      math_background: "#F4F6F8"
+      math_border: "#CBD8E2"
+
   packages:
     - inputenc
     - fontenc
