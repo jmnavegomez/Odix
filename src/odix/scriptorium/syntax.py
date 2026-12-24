@@ -576,6 +576,27 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "]",
         ),
     },
+
+    "Admonition": {
+        Language.LATEX: Syntax(
+            "\n" r"\begin{odixadmonition}{"
+            "{key}" "}" "\n",
+            "\n" r"\end{odixadmonition}" "\n",
+        ),
+        Language.HTML: Syntax(
+            '<aside class="admonition admonition-{key}">',
+            "</aside>",
+        ),
+        Language.EPUB: Syntax(
+            '<aside class="admonition admonition-{key}">',
+            "</aside>",
+        ),
+        Language.MARKDOWN: Syntax(
+            "> ",
+            "",
+        ),
+    },
+
     "PageBreak": {
         Language.LATEX: Syntax(
             "\n" r"\newpage" "\n",

@@ -35,6 +35,7 @@ from .image import parse_image
 from .math_block import parse_math_block
 from .page_break import parse_page_break
 from .reference import parse_reference
+from .admonition import parse_info,parse_warning, parse_error
 
 _DIRECTIVE_PARSERS: dict[str, Callable[[Parser, Token], Block]] = {
     "math": parse_math_block,
@@ -45,6 +46,9 @@ _DIRECTIVE_PARSERS: dict[str, Callable[[Parser, Token], Block]] = {
     "reference": parse_reference,
     "bibliography": parse_bibliography,
     "figure": parse_figure,
+    "info": parse_info,
+    "warning": parse_warning,
+    "error": parse_error,
 }
 
 

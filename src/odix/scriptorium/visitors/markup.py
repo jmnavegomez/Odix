@@ -21,6 +21,7 @@ from __future__ import annotations
 from html import escape
 
 from ...tabula.nodes import (
+    Admonition,
     Bibliography,
     Bold,
     Caption,
@@ -379,4 +380,12 @@ class MarkupVisitor(Visitor):
         return self._writer.command_figure(
             content,
             label=label.key if label is not None else "",
+        )
+
+    def visit_admonition(self, node: Admonition) -> str:
+        content = self.visit_children(node)
+
+        return self._writer.command_admonition(
+            content,
+            key=node.key,
         )

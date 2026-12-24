@@ -251,6 +251,12 @@ class LatexPublisher(Publisher):
             rf"\definecolor{{mathborder}}{{HTML}}{{{latex_color('math_border')}}}",
         ]
 
+        for key in ("info", "warning", "error"):
+            color_definitions.extend([
+                rf"\definecolor{{{key}background}}{{HTML}}{{{latex_color(f'{key}_background')}}}",
+                rf"\definecolor{{{key}border}}{{HTML}}{{{latex_color(f'{key}_border')}}}",
+            ])
+
         boxes = [
             r"\tcbset{",
             r"  odixbase/.style={",
@@ -301,6 +307,21 @@ class LatexPublisher(Publisher):
             r"  boxrule=0.4pt,",
             r"  leftrule=0.4pt,",
             r"  before upper={\rowcolors{1}{tablealternate}{white}},",
+            r"}",
+            r"\newtcolorbox{odixadmonition}[1]{",
+            r"    enhanced,",
+            r"    breakable,",
+            r"    boxrule=0pt,",
+            r"    leftrule=3pt,",
+            r"    arc=2pt,",
+            r"    boxsep=4pt,",
+            r"    left=6pt,",
+            r"    right=6pt,",
+            r"    top=6pt,",
+            r"    bottom=6pt,",
+            r"    colback=#1background,",
+            r"    colframe=#1border,",
+            r"    coltext=textcolor,",
             r"}",
         ]
 

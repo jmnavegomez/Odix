@@ -16,6 +16,7 @@
 # You should have received a copy of the GNU General Public License
 # along with Odix. If not, see <https://www.gnu.org/licenses/>.
 
+from odix.tabula.nodes.admonition import Admonition
 from odix.tabula.nodes.bibliography import Bibliography
 from odix.tabula.nodes.bold import Bold
 from odix.tabula.nodes.caption import Caption
@@ -48,6 +49,7 @@ from odix.tabula.nodes.text import Text
 from odix.tabula.nodes.underline import Underline
 
 __all__ = [
+    "Admonition",
     "Bibliography",
     "Bold",
     "Caption",

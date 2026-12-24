@@ -206,6 +206,15 @@ class HtmlPublisher(Publisher):
             --odix-math-background: {colors["math_background"]};
             --odix-math-border: {colors["math_border"]};
 
+            --odix-info-background: {colors["info_background"]};
+            --odix-info-border: {colors["info_border"]};
+
+            --odix-warning-background: {colors["warning_background"]};
+            --odix-warning-border: {colors["warning_border"]};
+
+            --odix-error-background: {colors["error_background"]};
+            --odix-error-border: {colors["error_border"]};
+
             font-family: {font};
             font-size: {font_size};
             line-height: {line_spacing};
@@ -260,6 +269,36 @@ class HtmlPublisher(Publisher):
             background-color: var(--odix-quote-background);
             border-left: 4px solid var(--odix-quote-border);
             border-radius: 3px;
+        }}
+
+        .admonition {{
+            margin: 1.5rem 0;
+            padding: 0.8rem 1rem;
+            border-left: 4px solid;
+            border-radius: 3px;
+        }}
+
+        .admonition-info {{
+            background-color: var(--odix-info-background);
+            border-color: var(--odix-info-border);
+        }}
+
+        .admonition-warning {{
+            background-color: var(--odix-warning-background);
+            border-color: var(--odix-warning-border);
+        }}
+
+        .admonition-error {{
+            background-color: var(--odix-error-background);
+            border-color: var(--odix-error-border);
+        }}
+
+        .admonition > :first-child {{
+            margin-top: 0;
+        }}
+
+        .admonition > :last-child {{
+            margin-bottom: 0;
         }}
 
         .math-block {{

@@ -7,9 +7,39 @@
     <style>
 
         :root {
+            --odix-primary: #24527A;
+            --odix-secondary: #4F81A1;
+            --odix-text: #263B4A;
+
+            --odix-code-background: #E8F3E8;
+            --odix-code-border: #6B9F75;
+            --odix-code-text: #263B2B;
+            --odix-inline-code-background: #F4F6F8;
+
+            --odix-table-header: #DCEAF5;
+            --odix-table-header-text: #263B4A;
+            --odix-table-alternate: #EDF4FA;
+            --odix-table-border: #CBD8E2;
+
+            --odix-quote-background: #F4F6F8;
+            --odix-quote-border: #4F81A1;
+
+            --odix-math-background: #F4F6F8;
+            --odix-math-border: #CBD8E2;
+
+            --odix-info-background: #EAF3F8;
+            --odix-info-border: #4F81A1;
+
+            --odix-warning-background: #FFF4D6;
+            --odix-warning-border: #D6A23A;
+
+            --odix-error-background: #FBEAEA;
+            --odix-error-border: #C65D5D;
+
             font-family: Arial, Helvetica, sans-serif;
             font-size: 11pt;
             line-height: 1.0;
+            color: var(--odix-text);
         }
 
         body {
@@ -18,9 +48,17 @@
             padding: 2rem;
         }
 
+        h1, h2, h3 {
+            color: var(--odix-primary);
+        }
+
+        h4, h5, h6 {
+            color: var(--odix-secondary);
+        }
+
         pre {
-            background-color: #e8f3e8;
-            border-left: 4px solid #6b9f75;
+            background-color: var(--odix-code-background);
+            border-left: 4px solid var(--odix-code-border);
             border-radius: 4px;
             padding: 1rem;
             margin: 1.5rem 0;
@@ -31,7 +69,68 @@
             font-family: monospace;
             font-size: 0.9em;
             line-height: 1.5;
-            color: #263b2b;
+            color: var(--odix-code-text);
+            background: none;
+            padding: 0;
+        }
+
+        p code,
+        li code {
+            font-family: monospace;
+            font-size: 0.9em;
+            background-color: var(--odix-inline-code-background);
+            padding: 0.1em 0.3em;
+            border-radius: 3px;
+        }
+
+        blockquote,
+        aside {
+            margin: 1.5rem 0;
+            padding: 0.8rem 1rem;
+            background-color: var(--odix-quote-background);
+            border-left: 4px solid var(--odix-quote-border);
+            border-radius: 3px;
+        }
+
+        .admonition {
+            margin: 1.5rem 0;
+            padding: 0.8rem 1rem;
+            border-left: 4px solid;
+            border-radius: 3px;
+        }
+
+        .admonition-info {
+            background-color: var(--odix-info-background);
+            border-color: var(--odix-info-border);
+        }
+
+        .admonition-warning {
+            background-color: var(--odix-warning-background);
+            border-color: var(--odix-warning-border);
+        }
+
+        .admonition-error {
+            background-color: var(--odix-error-background);
+            border-color: var(--odix-error-border);
+        }
+
+        .admonition > :first-child {
+            margin-top: 0;
+        }
+
+        .admonition > :last-child {
+            margin-bottom: 0;
+        }
+
+        .math-block {
+            margin: 1.5rem 0;
+            padding: 0.8rem 1rem;
+            text-align: center;
+            font-family: monospace;
+            background-color: var(--odix-math-background);
+            border-left: 3px solid var(--odix-math-border);
+            border-radius: 3px;
+            overflow-wrap: anywhere;
         }
 
         #title-page {
@@ -40,10 +139,14 @@
             padding: 4rem 0;
         }
 
+        #title-page h1 {
+            color: var(--odix-primary);
+        }
+
         #table-of-contents {
             margin: 3rem 0;
             padding-bottom: 2rem;
-            border-bottom: 1px solid #cccccc;
+            border-bottom: 1px solid var(--odix-table-border);
         }
 
         #table-of-contents ul {
@@ -72,20 +175,20 @@
             font-size: 0.95em;
         }
 
-        thead {
-            background-color: #dceaf5;
-            color: #263b4a;
-        }
-
         th,
         td {
             padding: 0.65rem 0.85rem;
-            border: 1px solid #cbd8e2;
+            border: 1px solid var(--odix-table-border);
             text-align: left;
         }
 
+        thead {
+            background-color: var(--odix-table-header);
+            color: var(--odix-table-header-text);
+        }
+
         tbody tr:nth-child(even) {
-            background-color: #edf4fa;
+            background-color: var(--odix-table-alternate);
         }
 
         tbody tr:nth-child(odd) {
@@ -97,13 +200,13 @@
         }
 
         tbody tr:hover {
-            background-color: #dceaf5;
+            background-color: var(--odix-table-header);
         }
 
         .bibliography {
             margin-top: 3rem;
             padding-top: 1.5rem;
-            border-top: 1px solid #cccccc;
+            border-top: 1px solid var(--odix-table-border);
         }
 
         .bibliography h2 {
@@ -121,13 +224,6 @@
 
         .bibliography a {
             overflow-wrap: anywhere;
-        }
-        
-        .math-block {
-            margin: 1em 0;
-            padding: 0.5em 1em;
-            text-align: center;
-            font-family: monospace;
         }
 
         @media print {
@@ -719,6 +815,40 @@ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
 <p>Principia contain citations using their corresponding citation keys.</p>
 <p>The publication process connects these elements and generates the bibliography in the final document.</p>
 <p><a href="https://github.com/jmnavegomez/Odix/tree/main">Github</a></p>
+<hr class="page-break">
+<h2><b>Admonitions</b></h2>
+<p>Odix provides admonition blocks to highlight information that deserves special attention within a Principium. They allow authors to distinguish explanations, warnings and errors from the surrounding text without interrupting the document structure.</p>
+<p>Admonitions support inline formatting, so their content can include bold text, italic text, links and other inline elements.</p>
+<h3><b>Info admonition</b></h3>
+<p>The <code>info</code> admonition is used to provide additional information, clarifications or useful details that complement the main text.</p>
+<p>It is suitable for notes that help readers understand a concept or make better use of a feature without indicating a potential problem.</p>
+<p>For example:</p>
+<pre><code>::info
+**Note:** Odix converts admonitions into the corresponding element for each supported publication format.
+::
+</code></pre><aside class="admonition admonition-info"><b>Note:</b> Odix converts admonitions into the corresponding element for each supported publication format.</aside><h3><b>Warning admonition</b></h3>
+<p>The <code>warning</code> admonition highlights situations that require attention. It is useful when an operation has limitations, may produce unexpected results or requires the reader to take a precaution.</p>
+<p>For example:</p>
+<pre><code>::warning
+**Warning:** Changing the source files after building a book may require rebuilding the affected publication.
+::
+</code></pre><aside class="admonition admonition-warning"><b>Warning:</b> Changing the source files after building a book may require rebuilding the affected publication.</aside><h3><b>Error admonition</b></h3>
+<p>The <code>error</code> admonition identifies errors, invalid configurations or situations that prevent an operation from completing correctly.</p>
+<p>It can be used to draw attention to common mistakes and explain how to avoid them.</p>
+<p>For example:</p>
+<pre><code>::error
+**Error:** A Principium referenced in `book.yml` cannot be compiled if its source file does not exist.
+::
+</code></pre><aside class="admonition admonition-error"><b>Error:</b> A Principium referenced in <code>book.yml</code> cannot be compiled if its source file does not exist.</aside><h3><b>Choosing the appropriate admonition</b></h3>
+<p>Each admonition type has a different purpose:</p>
+<ul><li><p> <code>info</code>: provides additional information or clarification;</p>
+</li><li><p> <code>warning</code>: highlights a potential problem or a situation requiring caution;</p>
+</li><li><p> <code>error</code>: identifies an error or an invalid situation.</p>
+</li></ul><p>Using these types consistently helps readers recognise the nature of the information at a glance.</p>
+<h3><b>Summary</b></h3>
+<p>Admonitions provide a simple way to highlight relevant information within a Principium.</p>
+<p>The three available types are <code>info</code>, <code>warning</code> and <code>error</code>. They share the same syntax and differ only in their intended meaning and visual presentation.</p>
+<p>Admonition content supports inline formatting, allowing authors to combine highlighted messages with the usual text elements available in Odix.</p>
 <hr class="page-break">
 </section>
 <section id="publication">

@@ -327,3 +327,28 @@ class Writer:
         )
 
         return opening + content + syntax.closing
+
+    def command_admonition(
+        self,
+        content: str = "",
+        **kwargs,
+    ) -> str:
+        """Resolves an admonition command."""
+
+        try:
+            syntax = SYNTAX["Admonition"][self._language]
+
+        except KeyError as error:
+            raise ValueError(
+                f"Unsupported command 'Admonition' "
+                f"for language '{self._language.value}'."
+            ) from error
+
+        key = kwargs.get("key", "")
+
+        opening = syntax.opening.replace(
+            "{key}",
+            key,
+        )
+
+        return opening + content + syntax.closing

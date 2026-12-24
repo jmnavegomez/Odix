@@ -36,6 +36,12 @@ _DEFAULT_COLORS = {
     "quote_border": "#4F81A1",
     "math_background": "#F4F6F8",
     "math_border": "#CBD8E2",
+    "info_background": "#EAF3F8",
+    "info_border": "#4F81A1",
+    "warning_background": "#FFF4D6",
+    "warning_border": "#D6A23A",
+    "error_background": "#FBEAEA",
+    "error_border": "#C65D5D",
 }
 
 
