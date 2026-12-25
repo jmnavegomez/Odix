@@ -29,7 +29,7 @@ def test_impressio():
     assert book.title == "Odix"
     assert len(book.chapters) == 4
 
-    assert sum(len(chapter.principia) for chapter in book.chapters) == 9
+    assert sum(len(chapter.principia) for chapter in book.chapters) == 10
 
 
 from zipfile import ZipFile, is_zipfile
@@ -60,7 +60,7 @@ def test_impressio_epub():
     assert book.title == "Odix"
     assert len(book.chapters) == 4
 
-    assert sum(len(chapter.principia) for chapter in book.chapters) == 9
+    assert sum(len(chapter.principia) for chapter in book.chapters) == 10
 
     publisher = impressio._get_publisher()
 

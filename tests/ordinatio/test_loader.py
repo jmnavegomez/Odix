@@ -280,4 +280,4 @@ def test_load_example_book() -> None:
     assert len(book.chapters[1].principia) == 2
 
     assert book.chapters[2].title == "Scripture"
-    assert len(book.chapters[2].principia) == 4
+    assert len(book.chapters[2].principia) == 5

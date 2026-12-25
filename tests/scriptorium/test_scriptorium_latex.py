@@ -145,16 +145,43 @@ def test_table() -> None:
 
     assert compile_node(table) == (
         "\n"
-        r"\begin{tcolorbox}"
+        r"\begin{odixtable}"
         "\n"
-        r"\begin{tabular}{ll}"
+        r"\begin{xltabular}{\linewidth}{XX}"
         "\n"
         "Name & Age "
         r"\\"
         "\n"
-        r"\end{tabular}"
+        r"\end{xltabular}"
         "\n"
-        r"\end{tcolorbox}"
+        r"\end{odixtable}"
+        "\n"
+    )
+
+def test_table_three_columns() -> None:
+    table = Table()
+
+    row = Row()
+
+    for value in ("Name", "Age", "Occupation"):
+        cell = Cell()
+        cell.add_child(Text(value))
+        row.add_child(cell)
+
+    table.add_child(row)
+
+    assert compile_node(table) == (
+        "\n"
+        r"\begin{odixtable}"
+        "\n"
+        r"\begin{xltabular}{\linewidth}{XXX}"
+        "\n"
+        "Name & Age & Occupation "
+        r"\\"
+        "\n"
+        r"\end{xltabular}"
+        "\n"
+        r"\end{odixtable}"
         "\n"
     )
 
