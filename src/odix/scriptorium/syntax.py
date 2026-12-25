@@ -364,8 +364,12 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
     },
     "Table": {
         Language.LATEX: Syntax(
-            "\n" r"\begin{odixtable}" "\n" r"\begin{tabular}{{{structure}}}" "\n",
-            "\n" r"\end{tabular}" "\n" "{caption}" "{label}" r"\end{odixtable}" "\n",
+            "\n"
+            r"\begin{odixtable}"
+            "\n"
+            r"\begin{xltabular}{\linewidth}{{{structure}}}"
+            "\n",
+            "\n" r"\end{xltabular}" "\n" "{caption}" "{label}" r"\end{odixtable}" "\n",
         ),
         Language.HTML: Syntax(
             "<table{label}>",
@@ -576,11 +580,9 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "]",
         ),
     },
-
     "Admonition": {
         Language.LATEX: Syntax(
-            "\n" r"\begin{odixadmonition}{"
-            "{key}" "}" "\n",
+            "\n" r"\begin{odixadmonition}{" "{key}" "}" "\n",
             "\n" r"\end{odixadmonition}" "\n",
         ),
         Language.HTML: Syntax(
@@ -596,7 +598,6 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
             "",
         ),
     },
-
     "PageBreak": {
         Language.LATEX: Syntax(
             "\n" r"\newpage" "\n",

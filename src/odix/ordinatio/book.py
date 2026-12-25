@@ -92,11 +92,13 @@ class Book:
         chapters: Iterable[Chapter],
         bibliography: Bibliography | None = None,
         root: str | Path | None = None,
+        cover: str | Path | None = None,
     ) -> None:
         self._metadata = metadata
         self._chapters = list(chapters)
         self._bibliography = bibliography
         self._root = Path(root).resolve() if root is not None else Path.cwd()
+        self._cover = Path(cover) if cover is not None else None
 
     @property
     def metadata(self) -> Metadata:
@@ -122,3 +124,8 @@ class Book:
     def root(self) -> Path:
         """Returns the root directory of the book."""
         return self._root
+
+    @property
+    def cover(self) -> Path | None:
+        """Returns the book cover image."""
+        return self._cover

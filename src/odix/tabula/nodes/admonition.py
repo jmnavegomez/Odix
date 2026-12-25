@@ -20,20 +20,21 @@ from __future__ import annotations
 
 from .block import Block
 
+
 class Admonition(Block):
     """Represents an informational or warning block."""
-    
+
     def __init__(
-            self,
-            key: str,
-        ) -> None:
-            """Initialize a code block.
-    
-            Args:
-                language: Programming language used for syntax highlighting.
-            """
-            super().__init__()
-            self.key = key
+        self,
+        key: str,
+    ) -> None:
+        """Initialize a code block.
+
+        Args:
+            language: Programming language used for syntax highlighting.
+        """
+        super().__init__()
+        self.key = key
 
     def content(self) -> tuple[str]:
         return (self.key,)

@@ -18,6 +18,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import ClassVar
 
@@ -51,6 +52,28 @@ class LatexPublisher(Publisher):
 
         return compiler.compile(
             tabula.ast,
+        )
+
+    def _render_cover(self) -> str:
+        """Renders the optional book cover."""
+
+        cover = self._book.cover
+
+        if cover is None:
+            return ""
+
+        source = Path(os.path.relpath(cover, self._book.root)).as_posix()
+
+        return "\n".join(
+            [
+                r"\begin{titlepage}",
+                r"\centering",
+                r"\thispagestyle{empty}",
+                r"\vspace*{\fill}",
+                rf"\includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{{{source}}}",
+                r"\vspace*{\fill}",
+                r"\end{titlepage}",
+            ]
         )
 
     def _render_chapter(
@@ -186,9 +209,20 @@ class LatexPublisher(Publisher):
             *[
                 rf"\usepackage{{{package}}}"
                 for package in document.packages
-                if package not in ("xcolor", "tcolorbox", "hyperref")
+                if package
+                not in (
+                    "xcolor",
+                    "tcolorbox",
+                    "tabularx",
+                    "xltabular",
+                    "hyperref",
+                    "graphicx",
+                )
             ],
+            r"\usepackage{graphicx}",
             r"\usepackage{tcolorbox}",
+            r"\usepackage{tabularx}",
+            r"\usepackage{xltabular}",
             r"\tcbuselibrary{skins,breakable,listings}",
         ]
 
@@ -252,10 +286,12 @@ class LatexPublisher(Publisher):
         ]
 
         for key in ("info", "warning", "error"):
-            color_definitions.extend([
-                rf"\definecolor{{{key}background}}{{HTML}}{{{latex_color(f'{key}_background')}}}",
-                rf"\definecolor{{{key}border}}{{HTML}}{{{latex_color(f'{key}_border')}}}",
-            ])
+            color_definitions.extend(
+                [
+                    rf"\definecolor{{{key}background}}{{HTML}}{{{latex_color(f'{key}_background')}}}",
+                    rf"\definecolor{{{key}border}}{{HTML}}{{{latex_color(f'{key}_border')}}}",
+                ]
+            )
 
         boxes = [
             r"\tcbset{",
@@ -371,6 +407,7 @@ class LatexPublisher(Publisher):
         """Renders the complete LaTeX document."""
 
         preamble = self._render_preamble()
+        cover = self._render_cover()
         metadata = self._render_titlepage()
         body = self._render_body()
         bibliography = self._render_bibliography()
@@ -380,9 +417,22 @@ class LatexPublisher(Publisher):
             "",
             r"\begin{document}",
             "",
-            metadata,
-            "",
         ]
+
+        if cover:
+            document.extend(
+                [
+                    cover,
+                    "",
+                ]
+            )
+
+        document.extend(
+            [
+                metadata,
+                "",
+            ]
+        )
 
         if self._typus.document.chapters_table_of_contents:
             document.extend(

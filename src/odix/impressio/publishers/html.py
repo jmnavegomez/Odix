@@ -156,6 +156,25 @@ class HtmlPublisher(Publisher):
             "</nav>"
         )
 
+    def _render_cover(self) -> str:
+        """Renders the optional book cover."""
+
+        cover = self._book.cover
+
+        if cover is None:
+            return ""
+
+        source = html.escape(
+            cover.relative_to(self._book.root).as_posix(),
+            quote=True,
+        )
+
+        return (
+            '<figure id="cover-page">\n'
+            f'    <img src="{source}" alt="Portada del libro">\n'
+            "</figure>"
+        )
+
     def _render_body(self) -> str:
         """Renders all book chapters."""
 
@@ -341,6 +360,19 @@ class HtmlPublisher(Publisher):
             margin-top: 3rem;
         }}
 
+        #cover-page {{
+            margin: 0 0 3rem 0;
+            text-align: center;
+        }}
+
+        #cover-page img {{
+            display: block;
+            max-width: 100%;
+            max-height: 90vh;
+            width: auto;
+            margin: 0 auto;
+        }}
+
         img {{
             max-width: 100%;
             height: auto;
@@ -427,6 +459,10 @@ class HtmlPublisher(Publisher):
             #table-of-contents {{
                 break-after: page;
             }}
+
+            #cover-page {{
+                break-after: page;
+            }}
         }}
         """
 
@@ -481,6 +517,7 @@ class HtmlPublisher(Publisher):
         body = self._render_body()
         bibliography = self._render_bibliography()
         stylesheet = self._render_stylesheet()
+        cover = self._render_cover()
 
         return f"""<!DOCTYPE html>
 <html lang="{html.escape(language)}">
@@ -493,6 +530,7 @@ class HtmlPublisher(Publisher):
     </style>
 </head>
 <body>
+{cover}
 {titlepage}
 {table_of_contents}
 {body}

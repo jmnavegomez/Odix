@@ -54,6 +54,14 @@ class Loader:
             edition=metadata_data.get("edition"),
         )
 
+        cover = None
+
+        if "cover" in data:
+            cover = (path.parent / data["cover"]).resolve()
+
+            if not cover.is_file():
+                raise FileNotFoundError(cover)
+
         bibliography = None
 
         if "bibliography" in data:
@@ -100,4 +108,5 @@ class Loader:
             bibliography=bibliography,
             chapters=chapters,
             root=path.parent,
+            cover=cover,
         )

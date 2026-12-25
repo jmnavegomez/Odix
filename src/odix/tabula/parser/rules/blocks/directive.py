@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 from ....lexer.token import Token
 from ....lexer.token_type import TokenType
 from ....nodes.block import Block
+from .admonition import parse_error, parse_info, parse_warning
 from .bibliography import parse_bibliography
 from .caption import parse_caption
 from .figure import parse_figure
@@ -35,7 +36,6 @@ from .image import parse_image
 from .math_block import parse_math_block
 from .page_break import parse_page_break
 from .reference import parse_reference
-from .admonition import parse_info,parse_warning, parse_error
 
 _DIRECTIVE_PARSERS: dict[str, Callable[[Parser, Token], Block]] = {
     "math": parse_math_block,

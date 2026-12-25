@@ -5,6 +5,8 @@ metadata:
   date: "2026"
   edition: "1ª edición"
 
+cover: "img/cover.png"
+
 bibliography:
   file: "references.bib"
   style: "plain"

@@ -196,6 +196,30 @@ class EpubPublisher(Publisher):
 </html>
 """
 
+    def _render_cover(self, language: str) -> str:
+        """Renders the optional book cover."""
+
+        cover = self._book.cover
+
+        if cover is None:
+            return ""
+
+        resource_path = self._register_image(str(cover))
+        relative_path = resource_path.removeprefix("EPUB/")
+
+        content = (
+            '<div id="cover-page">\n'
+            f'    <img src="../{html.escape(relative_path, quote=True)}" '
+            'alt="Portada del libro"/>\n'
+            "</div>"
+        )
+
+        return self._render_xhtml(
+            title="Portada",
+            content=content,
+            language=language,
+        )
+
     def _render_chapter(
         self,
         chapter: Chapter,
@@ -530,6 +554,21 @@ th {{
     margin-top: 2em;
 }}
 
+#cover-page {{
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}}
+
+#cover-page img {{
+    display: block;
+    max-width: 100%;
+    max-height: 100vh;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+}}
+
 .bibliography li {{
     margin-bottom: 1em;
 }}
@@ -549,18 +588,28 @@ th {{
     def _render_image_manifest(self, manifest: ET.Element) -> None:
         """Adds image resources to the EPUB manifest."""
 
+        cover_resource = None
+
+        if self._book.cover is not None:
+            cover_resource = self._image_paths.get(self._book.cover.resolve())
+
         for index, (resource_path, (_, mime_type)) in enumerate(
             self._image_assets.items(),
             start=1,
         ):
+            attributes = {
+                "id": f"image-{index}",
+                "href": resource_path.removeprefix("EPUB/"),
+                "media-type": mime_type,
+            }
+
+            if resource_path == cover_resource:
+                attributes["properties"] = "cover-image"
+
             ET.SubElement(
                 manifest,
                 f"{{{self._OPF_NAMESPACE}}}item",
-                {
-                    "id": f"image-{index}",
-                    "href": resource_path.removeprefix("EPUB/"),
-                    "media-type": mime_type,
-                },
+                attributes,
             )
 
     def _render_package(
@@ -665,6 +714,7 @@ th {{
         )
 
         has_visual_toc = "EPUB/text/toc.xhtml" in documents
+        has_cover = "EPUB/text/cover.xhtml" in documents
 
         if has_visual_toc:
             ET.SubElement(
@@ -710,11 +760,29 @@ th {{
             f"{{{self._OPF_NAMESPACE}}}spine",
         )
 
+        if has_cover:
+            ET.SubElement(
+                spine,
+                f"{{{self._OPF_NAMESPACE}}}itemref",
+                {"idref": "cover"},
+            )
+
         ET.SubElement(
             spine,
             f"{{{self._OPF_NAMESPACE}}}itemref",
             {"idref": "titlepage"},
         )
+
+        if has_cover:
+            ET.SubElement(
+                manifest,
+                f"{{{self._OPF_NAMESPACE}}}item",
+                {
+                    "id": "cover",
+                    "href": "text/cover.xhtml",
+                    "media-type": "application/xhtml+xml",
+                },
+            )
 
         if has_visual_toc:
             ET.SubElement(
@@ -776,10 +844,15 @@ th {{
 
         language = self._get_language()
 
-        documents: dict[str, str | bytes] = {
-            "EPUB/text/titlepage.xhtml": self._render_titlepage(language),
-            "EPUB/nav.xhtml": self._render_navigation(language),
-        }
+        documents: dict[str, str | bytes] = {}
+
+        cover = self._render_cover(language)
+
+        if cover:
+            documents["EPUB/text/cover.xhtml"] = cover
+
+        documents["EPUB/text/titlepage.xhtml"] = self._render_titlepage(language)
+        documents["EPUB/nav.xhtml"] = self._render_navigation(language)
 
         if self._typus.document.chapters_table_of_contents:
             documents["EPUB/text/toc.xhtml"] = self._render_xhtml(

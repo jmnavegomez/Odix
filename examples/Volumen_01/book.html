@@ -162,6 +162,19 @@
             margin-top: 3rem;
         }
 
+        #cover-page {
+            margin: 0 0 3rem 0;
+            text-align: center;
+        }
+
+        #cover-page img {
+            display: block;
+            max-width: 100%;
+            max-height: 90vh;
+            width: auto;
+            margin: 0 auto;
+        }
+
         img {
             max-width: 100%;
             height: auto;
@@ -248,11 +261,18 @@
             #table-of-contents {
                 break-after: page;
             }
+
+            #cover-page {
+                break-after: page;
+            }
         }
         
     </style>
 </head>
 <body>
+<figure id="cover-page">
+    <img src="img/cover.png" alt="Portada del libro">
+</figure>
 <header id="title-page">
     <h1>Odix</h1>
     <p>Guía de usuario</p>

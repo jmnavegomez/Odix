@@ -46,7 +46,7 @@ def parse_info(parser: Parser, initial_token: Token) -> Admonition:
     """
 
     key = "info"
-    
+
     parser._expect_type(TokenType.NEWLINE)
 
     paragraph = parse_inline_content(
@@ -90,7 +90,7 @@ def parse_warning(parser: Parser, initial_token: Token) -> Admonition:
     """
 
     key = "warning"
-    
+
     parser._expect_type(TokenType.NEWLINE)
 
     paragraph = parse_inline_content(
@@ -134,7 +134,7 @@ def parse_error(parser: Parser, initial_token: Token) -> Admonition:
     """
 
     key = "error"
-    
+
     parser._expect_type(TokenType.NEWLINE)
 
     paragraph = parse_inline_content(

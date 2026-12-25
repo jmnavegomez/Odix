@@ -320,7 +320,7 @@ class MarkupVisitor(Visitor):
         label_markup = self.visit(label) if label is not None else ""
 
         columns = len(rows[0].children)
-        structure = "l" * columns
+        structure = "X" * columns
 
         content = []
 
