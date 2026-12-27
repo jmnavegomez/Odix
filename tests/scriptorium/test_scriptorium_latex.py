@@ -158,6 +158,7 @@ def test_table() -> None:
         "\n"
     )
 
+
 def test_table_three_columns() -> None:
     table = Table()
 

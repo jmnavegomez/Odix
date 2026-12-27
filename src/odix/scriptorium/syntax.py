@@ -289,14 +289,8 @@ SYNTAX: dict[str, dict[Language, Syntax]] = {
     },
     "CodeBlock": {
         Language.LATEX: Syntax(
-            "\n\n"
-            r"\begin{odixcode}"
-            "\n"
-            r"\scriptsize"
-            "\n"
-            r"\begin{verbatim}"
-            "\n",
-            r"\end{verbatim}" "\n" r"\end{odixcode}" "\n",
+            "\n\n" r"\begin{odixcode}" "\n",
+            "\n" r"\end{odixcode}" "\n",
         ),
         Language.HTML: Syntax(
             "<pre><code>",
