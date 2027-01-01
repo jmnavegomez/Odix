@@ -23,6 +23,45 @@ from .principium import Principium
 
 class Loader:
     """Loads an Odix book from a YAML file."""
+    @classmethod
+    def _load_chapters(
+        cls,
+        data: list[dict],
+        root: Path,
+    ) -> list[Chapter]:
+        """Loads a collection of chapters."""
+
+        chapters = []
+
+        for chapter_data in data:
+            if "title" not in chapter_data:
+                raise ValueError(
+                    "The chapter configuration is missing 'title'."
+                )
+
+            if "principia" not in chapter_data:
+                raise ValueError(
+                    "The chapter configuration is missing 'principia'."
+                )
+
+            principia = []
+
+            for principium_path in chapter_data["principia"]:
+                source = (root / principium_path).resolve()
+
+                if not source.is_file():
+                    raise FileNotFoundError(source)
+
+                principia.append(Principium(source))
+
+            chapters.append(
+                Chapter(
+                    title=chapter_data["title"],
+                    principia=principia,
+                )
+            )
+
+        return chapters
 
     @classmethod
     def load(cls, path: str | Path) -> Book:
@@ -77,31 +116,25 @@ class Loader:
                 style=bibliography_data.get("style", "plain"),
             )
 
-        chapters = []
+        frontmatter = cls._load_chapters(
+            data.get("frontmatter", []),
+            path.parent,
+        )
 
-        for chapter_data in data["chapters"]:
-            if "title" not in chapter_data:
-                raise ValueError("The chapter configuration is missing 'title'.")
+        chapters = cls._load_chapters(
+            data["chapters"],
+            path.parent,
+        )
 
-            if "principia" not in chapter_data:
-                raise ValueError("The chapter configuration is missing 'principia'.")
+        appendices = cls._load_chapters(
+            data.get("appendices", []),
+            path.parent,
+        )
 
-            principia = []
-
-            for principium_path in chapter_data["principia"]:
-                source = (path.parent / principium_path).resolve()
-
-                if not source.exists():
-                    raise FileNotFoundError(source)
-
-                principia.append(Principium(source))
-
-            chapters.append(
-                Chapter(
-                    title=chapter_data["title"],
-                    principia=principia,
-                )
-            )
+        backmatter = cls._load_chapters(
+            data.get("backmatter", []),
+            path.parent,
+        )
 
         return Book(
             metadata=metadata,
@@ -109,4 +142,7 @@ class Loader:
             chapters=chapters,
             root=path.parent,
             cover=cover,
+            frontmatter=frontmatter,
+            appendices=appendices,
+            backmatter=backmatter,
         )

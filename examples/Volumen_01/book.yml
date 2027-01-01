@@ -7,6 +7,11 @@ metadata:
 
 cover: "img/cover.png"
 
+frontmatter:
+  - title: Prologue
+    principia:
+      - preliminares/prologo.md
+
 bibliography:
   file: "references.bib"
   style: "plain"
@@ -33,4 +38,13 @@ chapters:
   - title: Publication
     principia:
       - 09_emphasis.md
-      
+
+appendices:
+  - title: Instalation
+    principia:
+      - anexos/instalacion.md
+
+backmatter:
+  - title: Glossary
+    principia:
+      - finales/glosario.md

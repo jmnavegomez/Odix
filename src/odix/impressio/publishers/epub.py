@@ -152,25 +152,36 @@ class EpubPublisher(Publisher):
 
         return text or "chapter"
 
-    def _get_chapter_ids(self) -> list[str]:
-        """Generates unique identifiers for all book chapters."""
+    def _get_section_entries(self) -> list[tuple[str, Chapter, str]]:
+        """Returns all editorial sections with unique identifiers."""
 
-        identifiers = []
+        sections = [
+            ("frontmatter", self._book.frontmatter),
+            ("chapter", self._book.chapters),
+            ("appendix", self._book.appendices),
+            ("backmatter", self._book.backmatter),
+        ]
+
+        entries = []
         used_identifiers = set()
 
-        for chapter in self._book.chapters:
-            base_id = self._slugify(chapter.title)
-            chapter_id = base_id
-            suffix = 2
+        for section, chapters in sections:
+            for chapter in chapters:
+                base_id = self._slugify(chapter.title)
+                identifier = base_id
+                suffix = 2
 
-            while chapter_id in used_identifiers:
-                chapter_id = f"{base_id}-{suffix}"
-                suffix += 1
+                while identifier in used_identifiers:
+                    identifier = f"{base_id}-{suffix}"
+                    suffix += 1
 
-            identifiers.append(chapter_id)
-            used_identifiers.add(chapter_id)
+                used_identifiers.add(identifier)
 
-        return identifiers
+                document_id = f"{section}-{identifier}"
+
+                entries.append((section, chapter, document_id))
+
+        return entries
 
     def _render_xhtml(
         self,
@@ -278,19 +289,24 @@ class EpubPublisher(Publisher):
             language=language,
         )
 
-    def _render_table_of_contents(self) -> str:
+    def _render_table_of_contents(
+        self,
+        has_bibliography: bool = False,
+    ) -> str:
         """Renders the visual table of contents."""
-
-        chapters = self._book.chapters
-        chapter_ids = self._get_chapter_ids()
 
         entries = []
 
-        for chapter, chapter_id in zip(chapters, chapter_ids):
+        for _, chapter, document_id in self._get_section_entries():
             title = html.escape(chapter.title)
 
             entries.append(
-                f'<li><a href="chapter-{chapter_id}.xhtml">' f"{title}</a></li>"
+                f'<li><a href="{document_id}.xhtml">{title}</a></li>'
+            )
+
+        if has_bibliography:
+            entries.append(
+                '<li><a href="bibliography.xhtml">Bibliografía</a></li>'
             )
 
         return (
@@ -300,19 +316,25 @@ class EpubPublisher(Publisher):
             "</nav>"
         )
 
-    def _render_navigation(self, language: str) -> str:
+    def _render_navigation(
+        self,
+        language: str,
+        has_bibliography: bool = False,
+    ) -> str:
         """Renders the mandatory EPUB navigation document."""
-
-        chapters = self._book.chapters
-        chapter_ids = self._get_chapter_ids()
 
         entries = []
 
-        for chapter, chapter_id in zip(chapters, chapter_ids):
+        for _, chapter, document_id in self._get_section_entries():
             title = html.escape(chapter.title)
 
             entries.append(
-                f'<li><a href="text/chapter-{chapter_id}.xhtml">' f"{title}</a></li>"
+                f'<li><a href="text/{document_id}.xhtml">{title}</a></li>'
+            )
+
+        if has_bibliography:
+            entries.append(
+                '<li><a href="text/bibliography.xhtml">Bibliografía</a></li>'
             )
 
         content = (
@@ -329,7 +351,8 @@ class EpubPublisher(Publisher):
             stylesheet="styles/stylesheet.css",
         ).replace(
             f'xmlns="{self._XHTML_NAMESPACE}"',
-            f'xmlns="{self._XHTML_NAMESPACE}" ' f'xmlns:epub="{self._EPUB_NAMESPACE}"',
+            f'xmlns="{self._XHTML_NAMESPACE}" '
+            f'xmlns:epub="{self._EPUB_NAMESPACE}"',
         )
 
     def _render_bibliography(self) -> str:
@@ -727,15 +750,15 @@ th {{
                 },
             )
 
-        chapter_ids = self._get_chapter_ids()
+        section_entries = self._get_section_entries()
 
-        for chapter_id in chapter_ids:
+        for _, _, document_id in section_entries:
             ET.SubElement(
                 manifest,
                 f"{{{self._OPF_NAMESPACE}}}item",
                 {
-                    "id": chapter_id,
-                    "href": f"text/chapter-{chapter_id}.xhtml",
+                    "id": document_id,
+                    "href": f"text/{document_id}.xhtml",
                     "media-type": "application/xhtml+xml",
                 },
             )
@@ -773,17 +796,18 @@ th {{
             {"idref": "titlepage"},
         )
 
-        if has_cover:
+        # Frontmatter.
+        for section, _, document_id in section_entries:
+            if section != "frontmatter":
+                continue
+
             ET.SubElement(
-                manifest,
-                f"{{{self._OPF_NAMESPACE}}}item",
-                {
-                    "id": "cover",
-                    "href": "text/cover.xhtml",
-                    "media-type": "application/xhtml+xml",
-                },
+                spine,
+                f"{{{self._OPF_NAMESPACE}}}itemref",
+                {"idref": document_id},
             )
 
+        # Visual table of contents.
         if has_visual_toc:
             ET.SubElement(
                 spine,
@@ -791,20 +815,25 @@ th {{
                 {"idref": "toc"},
             )
 
-        for chapter_id in chapter_ids:
+        # Mainmatter, appendices and backmatter.
+        for section, _, document_id in section_entries:
+            if section == "frontmatter":
+                continue
+
             ET.SubElement(
                 spine,
                 f"{{{self._OPF_NAMESPACE}}}itemref",
-                {"idref": chapter_id},
+                {"idref": document_id},
             )
 
+        # Bibliography.
         if has_bibliography:
             ET.SubElement(
                 spine,
                 f"{{{self._OPF_NAMESPACE}}}itemref",
                 {"idref": "bibliography"},
             )
-
+            
         return ET.tostring(
             opf,
             encoding="unicode",
@@ -852,31 +881,35 @@ th {{
             documents["EPUB/text/cover.xhtml"] = cover
 
         documents["EPUB/text/titlepage.xhtml"] = self._render_titlepage(language)
-        documents["EPUB/nav.xhtml"] = self._render_navigation(language)
 
+        # Render all editorial sections.
+        for _, chapter, document_id in self._get_section_entries():
+            documents[f"EPUB/text/{document_id}.xhtml"] = self._render_xhtml(
+                title=chapter.title,
+                content=self._render_chapter(chapter, document_id),
+                language=language,
+            )
+
+        # Render bibliography.
+        bibliography = self._render_bibliography()
+        has_bibliography = bool(bibliography)
+
+        if has_bibliography:
+            documents["EPUB/text/bibliography.xhtml"] = bibliography
+
+        # Render navigation.
+        documents["EPUB/nav.xhtml"] = self._render_navigation(
+            language,
+            has_bibliography,
+        )
+
+        # Render visual table of contents.
         if self._typus.document.chapters_table_of_contents:
             documents["EPUB/text/toc.xhtml"] = self._render_xhtml(
                 title="Índice",
-                content=self._render_table_of_contents(),
+                content=self._render_table_of_contents(has_bibliography),
                 language=language,
             )
-
-        chapter_ids = self._get_chapter_ids()
-
-        for chapter, chapter_id in zip(
-            self._book.chapters,
-            chapter_ids,
-        ):
-            documents[f"EPUB/text/chapter-{chapter_id}.xhtml"] = self._render_xhtml(
-                title=chapter.title,
-                content=self._render_chapter(chapter, chapter_id),
-                language=language,
-            )
-
-        bibliography = self._render_bibliography()
-
-        if bibliography:
-            documents["EPUB/text/bibliography.xhtml"] = bibliography
 
         return documents
 

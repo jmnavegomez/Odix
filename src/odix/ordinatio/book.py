@@ -93,9 +93,15 @@ class Book:
         bibliography: Bibliography | None = None,
         root: str | Path | None = None,
         cover: str | Path | None = None,
+        frontmatter: Iterable[Chapter] = (),
+        appendices: Iterable[Chapter] = (),
+        backmatter: Iterable[Chapter] = (),
     ) -> None:
         self._metadata = metadata
+        self._frontmatter = list(frontmatter)
         self._chapters = list(chapters)
+        self._appendices = list(appendices)
+        self._backmatter = list(backmatter)
         self._bibliography = bibliography
         self._root = Path(root).resolve() if root is not None else Path.cwd()
         self._cover = Path(cover) if cover is not None else None
@@ -111,9 +117,24 @@ class Book:
         return self._metadata.title
 
     @property
+    def frontmatter(self) -> list[Chapter]:
+        """Returns the preliminary sections."""
+        return self._frontmatter
+
+    @property
     def chapters(self) -> list[Chapter]:
-        """Returns the chapters contained in the book."""
+        """Returns the main chapters."""
         return self._chapters
+
+    @property
+    def appendices(self) -> list[Chapter]:
+        """Returns the book appendices."""
+        return self._appendices
+
+    @property
+    def backmatter(self) -> list[Chapter]:
+        """Returns the final sections."""
+        return self._backmatter
 
     @property
     def bibliography(self) -> Bibliography | None:

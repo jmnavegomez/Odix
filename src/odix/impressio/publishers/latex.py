@@ -79,18 +79,39 @@ class LatexPublisher(Publisher):
     def _render_chapter(
         self,
         chapter: Chapter,
+        numbered: bool = True,
     ) -> str:
         """Renders a chapter and its principia as LaTeX."""
 
+        command = r"\chapter" if numbered else r"\chapter*"
+
         parts = [
-            rf"\chapter{{{chapter.title}}}",
-            "",
+            rf"{command}{{{chapter.title}}}",
         ]
+
+        if not numbered:
+            parts.append(
+                rf"\addcontentsline{{toc}}{{chapter}}{{{chapter.title}}}"
+            )
+
+        parts.append("")
 
         for principium in chapter.principia:
             parts.append(self._render_principium(principium))
 
         return "\n".join(parts)
+
+    def _render_chapters(
+        self,
+        chapters: list[Chapter],
+        numbered: bool = True,
+    ) -> str:
+        """Renders a collection of chapters."""
+
+        return "\n\n".join(
+            self._render_chapter(chapter, numbered)
+            for chapter in chapters
+        )
 
     def _render_titlepage(self) -> str:
         """Renders the book metadata as a LaTeX title page."""
@@ -164,17 +185,63 @@ class LatexPublisher(Publisher):
 
         return "\n".join(
             [
+                r"\addcontentsline{toc}{chapter}{\bibname}",
                 rf"\bibliographystyle{{{bibliography.style}}}",
                 rf"\bibliography{{{file}}}",
             ]
         )
 
-    def _render_body(self) -> str:
-        """Renders the complete body of the book."""
+    def _render_frontmatter(self) -> str:
+        """Renders the preliminary sections."""
 
-        chapters = [self._render_chapter(chapter) for chapter in self._book.chapters]
+        return "\n".join(
+            [
+                r"\frontmatter",
+                "",
+                self._render_chapters(
+                    self._book.frontmatter,
+                    numbered=False,
+                ),
+            ]
+        )
 
-        return "\n\n".join(chapters)
+
+    def _render_mainmatter(self) -> str:
+        """Renders the main chapters."""
+
+        return "\n".join(
+            [
+                r"\mainmatter",
+                "",
+                self._render_chapters(self._book.chapters),
+            ]
+        )
+
+
+    def _render_appendices(self) -> str:
+        """Renders the book appendices."""
+
+        appendices = self._book.appendices
+
+        if not appendices:
+            return ""
+
+        return "\n".join(
+            [
+                r"\appendix",
+                "",
+                self._render_chapters(appendices),
+            ]
+        )
+
+
+    def _render_backmatter(self) -> str:
+        """Renders the final sections."""
+
+        return self._render_chapters(
+            self._book.backmatter,
+            numbered=False,
+        )
 
     def _render_preamble(self) -> str:
         """Renders the LaTeX preamble from Typus."""
@@ -196,7 +263,7 @@ class LatexPublisher(Publisher):
             options.append("twoside")
 
         if document.chapters_start_on_odd_page:
-            options.append("openleft")
+            options.append("openright")
 
         document_class = (
             rf"\documentclass[{','.join(options)}]" rf"{{{document.document_class}}}"
@@ -409,7 +476,11 @@ class LatexPublisher(Publisher):
         preamble = self._render_preamble()
         cover = self._render_cover()
         metadata = self._render_titlepage()
-        body = self._render_body()
+
+        frontmatter = self._render_frontmatter()
+        mainmatter = self._render_mainmatter()
+        appendices = self._render_appendices()
+        backmatter = self._render_backmatter()
         bibliography = self._render_bibliography()
 
         document = [
@@ -420,19 +491,11 @@ class LatexPublisher(Publisher):
         ]
 
         if cover:
-            document.extend(
-                [
-                    cover,
-                    "",
-                ]
-            )
+            document.extend([cover, ""])
 
-        document.extend(
-            [
-                metadata,
-                "",
-            ]
-        )
+        document.extend([metadata, ""])
+
+        document.extend([frontmatter, ""])
 
         if self._typus.document.chapters_table_of_contents:
             document.extend(
@@ -443,15 +506,19 @@ class LatexPublisher(Publisher):
                 ]
             )
 
-        document.append(body)
+        document.extend([mainmatter, ""])
+
+        if appendices:
+            document.extend([appendices, ""])
+
+        if backmatter or bibliography:
+            document.extend([r"\backmatter", ""])
+
+        if backmatter:
+            document.extend([backmatter, ""])
 
         if bibliography:
-            document.extend(
-                [
-                    "",
-                    bibliography,
-                ]
-            )
+            document.extend([bibliography, ""])
 
         document.extend(
             [

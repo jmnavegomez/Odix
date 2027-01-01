@@ -62,13 +62,23 @@ class HtmlPublisher(Publisher):
 
         return text or "chapter"
 
+    def _get_all_chapters(self) -> list[Chapter]:
+        """Returns all book chapters in publication order."""
+
+        return [
+            *self._book.frontmatter,
+            *self._book.chapters,
+            *self._book.appendices,
+            *self._book.backmatter,
+        ]
+
     def _get_chapter_ids(self) -> list[str]:
         """Generates unique identifiers for all book chapters."""
 
         identifiers = []
         used_identifiers = set()
 
-        for chapter in self._book.chapters:
+        for chapter in self._get_all_chapters():
             base_id = self._slugify(chapter.title)
             chapter_id = base_id
             suffix = 2
@@ -86,19 +96,21 @@ class HtmlPublisher(Publisher):
         self,
         chapter: Chapter,
         chapter_id: str,
+        part: str = "chapters",
     ) -> str:
         """Renders a chapter and its Principia."""
 
         title = html.escape(chapter.title)
 
         principia = [
-            self._render_principium(principium) for principium in chapter.principia
+            self._render_principium(principium)
+            for principium in chapter.principia
         ]
 
         content = "\n".join(principia)
 
         return (
-            f'<section id="{chapter_id}">\n'
+            f'<section id="{chapter_id}" data-part="{part}">\n'
             f"    <h1>{title}</h1>\n"
             f"{content}\n"
             f"</section>"
@@ -137,9 +149,9 @@ class HtmlPublisher(Publisher):
         return "\n".join(elements)
 
     def _render_table_of_contents(self) -> str:
-        """Renders the chapter table of contents."""
+        """Renders the book table of contents."""
 
-        chapters = self._book.chapters
+        chapters = self._get_all_chapters()
         chapter_ids = self._get_chapter_ids()
 
         entries = []
@@ -147,7 +159,9 @@ class HtmlPublisher(Publisher):
         for chapter, chapter_id in zip(chapters, chapter_ids):
             title = html.escape(chapter.title)
 
-            entries.append(f'        <li><a href="#{chapter_id}">{title}</a></li>')
+            entries.append(
+                f'        <li><a href="#{chapter_id}">{title}</a></li>'
+            )
 
         return (
             '<nav id="table-of-contents">\n'
@@ -176,17 +190,33 @@ class HtmlPublisher(Publisher):
         )
 
     def _render_body(self) -> str:
-        """Renders all book chapters."""
+        """Renders all book sections."""
 
-        chapters = self._book.chapters
-        chapter_ids = self._get_chapter_ids()
-
-        rendered_chapters = [
-            self._render_chapter(chapter, chapter_id)
-            for chapter, chapter_id in zip(chapters, chapter_ids)
+        collections = [
+            ("frontmatter", self._book.frontmatter),
+            ("chapters", self._book.chapters),
+            ("appendices", self._book.appendices),
+            ("backmatter", self._book.backmatter),
         ]
 
-        return '<main id="book-content">\n' + "\n".join(rendered_chapters) + "\n</main>"
+        chapter_ids = iter(self._get_chapter_ids())
+        rendered_chapters = []
+
+        for part, chapters in collections:
+            for chapter in chapters:
+                rendered_chapters.append(
+                    self._render_chapter(
+                        chapter,
+                        next(chapter_ids),
+                        part,
+                    )
+                )
+
+        return (
+            '<main id="book-content">\n'
+            + "\n".join(rendered_chapters)
+            + "\n</main>"
+        )
 
     def _render_stylesheet(self) -> str:
         """Renders the document CSS."""
